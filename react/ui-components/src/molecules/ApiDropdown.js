@@ -6,7 +6,8 @@ import { Loader } from "../atoms";
 import { useTranslation } from "react-i18next";
 import _ from "lodash";
 
-const ApiDropdown = ({ populators, formData, props, inputRef, errors ,disabled}) => {
+// ariaLabel: screen-reader name for the dropdown (FieldV1 passes the field's visible label).
+const ApiDropdown = ({ populators, formData, props, inputRef, errors ,disabled, ariaLabel}) => {
   const [options, setOptions] = useState([]);
 
   const { t } = useTranslation();
@@ -41,6 +42,7 @@ const ApiDropdown = ({ populators, formData, props, inputRef, errors ,disabled})
           <MultiSelectDropdown
             options={options || []}
             optionsKey={populators?.optionsKey}
+            ariaLabel={ariaLabel}
             props={props} //these are props from Controller
             isPropsNeeded={true}
             onSelect={(e) => {
@@ -71,6 +73,7 @@ const ApiDropdown = ({ populators, formData, props, inputRef, errors ,disabled})
       {!populators.allowMultiSelect && (
         <Dropdown
           inputRef={inputRef}
+          ariaLabel={ariaLabel}
           option={options || []}
           key={populators.name}
           optionKey={populators?.optionsKey}

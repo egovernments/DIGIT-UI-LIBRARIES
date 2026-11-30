@@ -8,20 +8,22 @@ import { iconRender } from "../utils/iconRender";
 const Menu = (props) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [optionIndex, setOptionIndex] = useState(-1);
-  const [isActive, setIsActive] = useState(-1);
   const { t } = useTranslation();
 
   const handleSearch = (e) => {
     setSearchTerm(e.target.value);
+    // The filtered list changes, so a highlight index from the old list would point at the wrong option.
+    setOptionIndex(-1);
   };
 
-  const searchFilteredOptions = props?.options.filter((option) =>
-    option[props?.optionsKey]?.toLowerCase().includes(searchTerm.toLowerCase())
+  // React 19 ignores defaultProps on function components, so options/onSelect can arrive undefined.
+  const searchFilteredOptions = (props?.options || []).filter((option) =>
+    option?.[props?.optionsKey]?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const onSelect = (val) => {
-    props.onSelect(val);
-    props.setDropdownStatus(false); 
+    props?.onSelect?.(val);
+    props?.setDropdownStatus?.(false);
   };
 
   const handleMouseDown = (index) => {
@@ -51,14 +53,6 @@ const Menu = (props) => {
       } ${props?.showBottom ? "showBottom" : ""} ${props?.className || ""}`}
       ref={props?.ref}
       style={props?.style}
-      role="listbox"
-      // A listbox must carry an accessible name (axe aria-input-field-name). Callers that have a
-      // label pass it as ariaLabel; the fallback keeps the unnamed case valid instead of silently
-      // rendering aria-label="undefined".
-      aria-label={props?.ariaLabel || t("CS_COMMON_OPTIONS")}
-      aria-activedescendant={
-        optionIndex >= 0 ? `option-${optionIndex}` : undefined
-      }
     >
       {props?.isSearchable && (
         <div className="header-dropdown-search-container">
@@ -72,7 +66,18 @@ const Menu = (props) => {
           ></TextInput>
         </div>
       )}
-      <div className="header-dropdown-options" id="header-dropdown-unique">
+      <div
+        className="header-dropdown-options"
+        id="header-dropdown-unique"
+        // A listbox may only contain options. The outer menu also holds the search box, so the
+        // listbox role goes here, on the container of the options.
+        role="listbox"
+        // A listbox needs a name. Use the caller's label, or a generic "Options".
+        aria-label={props?.ariaLabel || t("CS_COMMON_OPTIONS")}
+        // No aria-activedescendant: it only works on the focused element, and this container is never
+        // focused (each option takes focus itself). It also pointed at "option-N" ids, which repeat when
+        // two menus are on the page.
+      >
         {searchFilteredOptions.length !== 0 ? (
           searchFilteredOptions.map((option, index) => (
             <div
@@ -85,6 +90,15 @@ const Menu = (props) => {
                 index === optionIndex ? "activeIndex" : ""
               } ${index === optionIndex ? "keyChange" : ""}`}
               onClick={(e) => {e.stopPropagation(); onSelect(option);}}
+              // Options can be reached with Tab, so Enter and Space select them, same as a click.
+              // preventDefault stops Space from scrolling the page.
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  onSelect(option);
+                }
+              }}
               onMouseDown={() => handleMouseDown(index)}
             >
               {IconRender(option?.icon, index === optionIndex)}
@@ -92,7 +106,11 @@ const Menu = (props) => {
             </div>
           ))
         ) : (
-          <div className="header-dropdown-nooption">{t("No Results Found")}</div>
+          // A listbox must contain options, so "no results" is shown as a disabled option
+          // (same as Dropdown and MultiSelectDropdown).
+          <div className="header-dropdown-nooption" role="option" aria-selected="false" aria-disabled="true">
+            {t("NO_RESULTS_FOUND")}
+          </div>
         )}
       </div>
     </div>
@@ -105,7 +123,12 @@ Menu.propTypes = {
   isSearchable: PropTypes.bool,
   style: PropTypes.object,
   optionsKey: PropTypes.string.isRequired,
-  onSelect: PropTypes.func.isRequired
+  onSelect: PropTypes.func.isRequired,
+  setDropdownStatus: PropTypes.func,
+  dropdownStatus: PropTypes.bool,
+  ariaLabel: PropTypes.string,
+  className: PropTypes.string,
+  footerdropdown: PropTypes.bool,
 };
 
 Menu.defaultProps = {
