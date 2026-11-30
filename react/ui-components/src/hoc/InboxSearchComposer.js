@@ -181,12 +181,20 @@ const InboxSearchComposer = ({configs,additionalConfig,onFormValueChange=()=>{},
         [requestCriteria, configModule, configs.additionalDetails]
     ) 
     
-    if(configs?.customHookName){
-        var { isLoading, data, revalidate,isFetching,refetch,error } = eval(`Digit.Hooks.${configs.customHookName}(updatedReqCriteria)`);
-    }
-    else {
-       var { isLoading, data, revalidate,isFetching,error,refetch } = Digit.Hooks.useCustomAPIHook(updatedReqCriteria);
-        
+    if (configs?.customHookName) {
+      // Look the hook up by name instead of eval-ing a string from config (which could run arbitrary code).
+      // Dotted names ("module.useHook") resolve exactly as they did with eval.
+      const customHook = configs.customHookName
+        .split(".")
+        .reduce((hooks, key) => hooks?.[key], Digit.Hooks);
+      if (typeof customHook !== "function") {
+        throw new Error(`Custom hook "${configs.customHookName}" not found`);
+      }
+      var { isLoading, data, revalidate, isFetching, refetch, error } =
+        customHook(updatedReqCriteria);
+    } else {
+      var { isLoading, data, revalidate, isFetching, error, refetch } =
+        Digit.Hooks.useCustomAPIHook(updatedReqCriteria);
     }
       
     //usecustomAPI hook is getting cached during pagination, assignee, and status updates also hence adding this fix.
