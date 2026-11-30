@@ -104,7 +104,6 @@ const TextInput = (props) => {
   };
 
   const handleFocus = (event) => {
-    console.log(event.target);
     if (isKeyboard) {
       event.target.classList.remove("focus-no-outline");
       event.target.classList.add("focus-visible-outline");
@@ -359,7 +358,7 @@ const TextInput = (props) => {
                   "TOSENTENCECASE",
                   t(props.placeholder)
                 )}
-                locale={ Digit?.SessionStorage.get("locale")}
+                locale={ Digit?.SessionStorage?.get?.("locale")}
                 dateFormat="dd MMMM yyyy"
                 className={
                   props.required ? inputClassNameForMandatory : inputClassName
@@ -408,7 +407,13 @@ const TextInput = (props) => {
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
+                    // Keyboard users go into the date input: from there the calendar works with the
+                    // arrow keys, Enter and Escape. Opening it while focus stayed on this icon left
+                    // keyboard users unable to use or close it. Mouse clicks are unchanged.
+                    datePickerRef.current?.setFocus?.();
                     datePickerRef.current?.setOpen(true);
+                  } else if (e.key === 'Escape') {
+                    datePickerRef.current?.setOpen(false);
                   }
                 }}
               >
