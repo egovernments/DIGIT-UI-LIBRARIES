@@ -211,7 +211,7 @@ CheckBox.propTypes = {
 CheckBox.defaultProps = {
   label: "Default",
   isLabelFirst: false,
-  onChange: () => console.log("CLICK"),
+  onChange: () => {},
   value: "",
   checked: false,
   ref: "ww",
