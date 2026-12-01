@@ -1,4 +1,4 @@
-import React, { useEffect, useState, Fragment } from "react";
+import React, { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import Hamburger from "./Hamburger";
 import { IMAGES} from "../constants/images/images";
@@ -19,31 +19,20 @@ const Header = ({
   actionFields,
 }) => {
   const [isMobileView, setIsMobileView] = useState(window.innerWidth <= 768);
-  const onResize = () => {
-    if (window.innerWidth <= 768) {
-      if (!isMobileView) {
-        setIsMobileView(true);
-      }
-    } else {
-      if (isMobileView) {
-        setIsMobileView(false);
-      }
-    }
-  };
   useEffect(() => {
-    window.addEventListener("resize", () => {
-      onResize();
-    });
-    return () => {
-      window.addEventListener("resize", () => {
-        onResize();
-      });
-    };
-  });
+    // Registered once. Setting the same value again doesn't re-render, so no comparison is needed.
+    const handleResize = () => setIsMobileView(window.innerWidth <= 768);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   const getImageUrl = (imageKey) => {
     return IMAGES[imageKey] ;
   };
+
+  // Click handler for the logo / "Powered by DIGIT" images, attached only when the caller passes one.
+  // Previously the click always called the handler, which threw an error when none was passed.
+  const clickProps = (handler) => (typeof handler === "function" ? { onClick: () => handler() } : {});
 
   const digitImg = img || (theme === "dark" ? getImageUrl('DIGIT_DARK') : getImageUrl('DIGIT_LIGHT'));
   const darkThemeColor = Colors.lightTheme.paper.primary;
@@ -67,7 +56,7 @@ const Header = ({
             className={`digit-header-img ${onImageClick ? "clickable" : ""}`}
             alt="Powered by DIGIT"
             src={img || digitImg}
-            onClick={() => onImageClick()}
+            {...clickProps(onImageClick)}
             width={"80px"}
             height={"19px"}
           />
@@ -95,7 +84,7 @@ const Header = ({
                 className="digit-header-logo-img"
                 alt="Logo"
                 src={logo}
-                onClick={() => onLogoClick()}
+                {...clickProps(onLogoClick)}
                 width={props?.logoWidth || "32px"}
                 height={props?.logoHeight || "32px"}
               />
@@ -110,7 +99,7 @@ const Header = ({
             className={`digit-header-img ${onImageClick ? "clickable" : ""}`}
             alt="Powered by DIGIT"
             src={img || digitImg}
-            onClick={() => onImageClick()}
+            {...clickProps(onImageClick)}
             width={"80px"}
             height={"19px"}
           />
@@ -132,7 +121,7 @@ const Header = ({
               className={`digit-header-img ${onImageClick ? "clickable" : ""}`}
               alt="Powered by DIGIT"
               src={img || digitImg}
-              onClick={() => onImageClick()}
+              {...clickProps(onImageClick)}
               width={"80px"}
               height={"19px"}
             />

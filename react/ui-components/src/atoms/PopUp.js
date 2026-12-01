@@ -112,7 +112,7 @@ const PopUp = (props) => {
   const handleClose = () => {
     setIsClosing(true);
     setTimeout(() => {
-      props?.onClose();
+      props?.onClose?.();
     }, 300);
   };
 
@@ -125,7 +125,7 @@ const PopUp = (props) => {
         (child) => child.props.type?.toLowerCase() === "submit"
       );
       if (submitButton) {
-        submitButton.props.onClick();
+        submitButton.props.onClick?.();
       }
     }
   };

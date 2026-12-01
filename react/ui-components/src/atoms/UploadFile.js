@@ -76,7 +76,7 @@ const UploadFile = (props) => {
               </div>
             );
           })}
-          {props?.uploadedFiles.length === 0 && <h2 className="digit-file-upload-status">{props.message}</h2>}
+          {!props?.uploadedFiles?.length && <h2 className="digit-file-upload-status">{props.message}</h2>}
         </div>
         <input
           className={props.disabled ? "disabled" : "" + "digit-input-mirror-selector-button"}

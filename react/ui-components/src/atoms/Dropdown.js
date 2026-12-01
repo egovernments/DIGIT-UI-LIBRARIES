@@ -135,6 +135,7 @@ const TextField = (props) => {
       aria-haspopup="listbox"
       aria-expanded={!!props.expanded}
       aria-controls={props.ariaControls}
+      aria-activedescendant={props.activeDescendant}
       aria-autocomplete={props.isSearchable ? "list" : "none"}
       aria-label={props.ariaLabel || undefined}
     />
@@ -355,6 +356,9 @@ const Dropdown = (props) => {
 
   function setFilter(val) {
     setFilterVal(val);
+    // The filtered list changes, so the old highlight position no longer matches it.
+    // Start again from "nothing highlighted"; the next ArrowDown goes to the first match.
+    setOptionIndex(-1);
   }
 
   // Filter options - for nested dropdowns, also search within child options
@@ -409,7 +413,11 @@ const Dropdown = (props) => {
       props.variant === "nesteddropdown" || props.variant === "treedropdown"
         ? flattenedOptions
         : filteredOption;
-    onSelect(optionsToSelect[ind]);
+    const option = optionsToSelect?.[ind];
+    // Nothing highlighted (index -1) or out of range: do nothing rather than select undefined.
+    // A category heading (an entry with child options) isn't selectable by click either, so Enter skips it too.
+    if (option === undefined || option?.options) return;
+    onSelect(option);
   }
 
   if (props.isBPAREG && selectedOption) {
@@ -476,6 +484,8 @@ const Dropdown = (props) => {
   const inputId = showVisibleLabel ? props?.id || `${fieldId}-${uniqueSuffix}` : fieldId;
   const visibleLabelId = `${inputId}-label`;
   const listboxNameProps = showVisibleLabel ? { "aria-labelledby": visibleLabelId } : { "aria-label": comboboxLabel };
+  // Unique id prefix for this dropdown's options (used by aria-activedescendant below).
+  const optionIdBase = `digit-dropdown-option-${uniqueSuffix}`;
 
   const renderOption = (option, index) => {
     const handleMouseDown = (e) => {
@@ -491,6 +501,7 @@ const Dropdown = (props) => {
           props.variant ? props?.variant : ""
         } ${index === optionIndex ? "keyChange" : ""}`}
         key={index}
+        id={`${optionIdBase}-${index}`}
         role="option"
         onKeyDown={(e)=>{
           if (e.key=="Enter" || e.key==" "){
@@ -587,6 +598,21 @@ const Dropdown = (props) => {
     props.variant === "nesteddropdown" || props.variant === "treedropdown"
       ? flattenedOptions
       : filteredOption;
+
+  // The arrow keys move a highlight through the options while focus stays in the input.
+  // aria-activedescendant tells screen readers which option is highlighted, so they can read it out.
+  // Only set it when that option is actually on screen: the list is open, it is not the tree
+  // variant (TreeSelect renders its own options), and the entry is an option, not a category heading.
+  const activeOption = optionsToRender?.[optionIndex];
+  const activeDescendantId =
+    dropdownStatus &&
+    props.optionKey &&
+    props.variant !== "treedropdown" &&
+    optionIndex >= 0 &&
+    activeOption &&
+    !activeOption.options
+      ? `${optionIdBase}-${optionIndex}`
+      : undefined;
 
   const parentOptionsWithChildren = filteredOption.filter(
     (option) => option.options && option.options.length > 0
@@ -706,6 +732,7 @@ const Dropdown = (props) => {
             isSearchable={props?.isSearchable}
             expanded={dropdownStatus}
             ariaControls={dropdownStatus ? "jk-dropdown-unique" : undefined}
+            activeDescendant={activeDescendantId}
             ariaLabel={showVisibleLabel ? props?.ariaLabel : comboboxLabel}
             autoComplete={props.autoComplete}
             setFilter={setFilter}

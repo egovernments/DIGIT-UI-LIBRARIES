@@ -74,7 +74,7 @@ const FieldV1 = ({
   const customValidation = config?.populators?.validation?.customValidation;
   const customRules = customValidation ? { validate: customValidation } : {};
   const customProps = config?.customProps;
-  const fieldId = Digit?.Utils.getFieldIdName?.(label) || "NA";
+  const fieldId = Digit?.Utils?.getFieldIdName?.(label) || "NA";
 
   const [currentCharCount, setCurrentCharCount] = useState(0);
   const [showInfoTooltip, setShowInfoTooltip] = useState(false);
@@ -463,6 +463,16 @@ const FieldV1 = ({
                   <ApiDropdown
                     props={{ field, fieldState }}
                     populators={populators}
+                    // Name the dropdown with the field's visible label (same text as shown above it).
+                    // Without this every API dropdown was read out as the generic "Select option".
+                    ariaLabel={
+                      label
+                        ? StringManipulator(
+                            "TOSENTENCECASE",
+                            StringManipulator("TRUNCATESTRING", t(label), { maxLength: 64 })
+                          )
+                        : undefined
+                    }
                     formData={formData}
                     inputRef={field.ref}
                     errors={errors}

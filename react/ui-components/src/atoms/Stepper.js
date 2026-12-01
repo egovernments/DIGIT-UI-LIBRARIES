@@ -37,14 +37,9 @@ const Stepper = ({
     }
   };
   useEffect(() => {
-    window.addEventListener("resize", () => {
-      onResize();
-    });
-    return () => {
-      window.addEventListener("resize", () => {
-        onResize();
-      });
-    };
+    const handleResize = () => onResize();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   });
 
   useEffect(() => {
@@ -93,8 +88,8 @@ const Stepper = ({
         }`}
         style={style ? style : null}
         role="group"
-        aria-labelledby="stepper-heading"
-      aria-describedby="stepper-description"
+        // No aria-labelledby / aria-describedby here: they pointed at "stepper-heading" and
+        // "stepper-description", which are never rendered, so screen readers got broken references.
     >
       {actions.map((action, index, arr) => {
         const stepStatus = getStepStatus(index);
@@ -115,7 +110,7 @@ const Stepper = ({
           role="button"
           tabIndex={(isCompleted||isActive)?  0:-1}
           aria-label={`Step ${index + 1}: ${t(StringManipulator("TRUNCATESTRING", action, { maxLength: 64 }))}`}
-          aria-describedby={`step-${index}-status`}
+          // (aria-describedby removed: it pointed at "step-N-status" elements that are never rendered.)
           aria-current={isCurrent ? "step" : "false"}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {

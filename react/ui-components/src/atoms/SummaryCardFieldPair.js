@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useId } from "react";
 import PropTypes from "prop-types";
 import Button from "./Button";
 import { CustomSVG } from "./CustomSVG";
@@ -14,6 +14,9 @@ const SummaryCardFieldPair = ({
   renderCustomContent,
 }) => {
   const { t } = useTranslation();
+  // The label needs a real, unique id for aria-labelledby. The label text itself can't be used:
+  // it has spaces ("Start date") and repeats across cards, so the reference never matched.
+  const labelId = `digit-viewcard-label-${useId()}`;
   const renderFileIcon = (fileType, onClick) => {
     const handleClick =
       onClick && typeof onClick === "function" ? onClick : undefined;
@@ -108,9 +111,9 @@ const SummaryCardFieldPair = ({
         inline ? "inline" : ""
       }`}
       role="group"
-      aria-labelledby={label}
+      aria-labelledby={labelId}
     >
-      <div className="digit-viewcard-label" id={label}>{label}</div>
+      <div className="digit-viewcard-label" id={labelId}>{label}</div>
       {renderValue()}
     </div>
   );
