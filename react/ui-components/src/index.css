@@ -9,7 +9,7 @@
 
 
 *:focus-visible {
-    outline: 2px solid #b91900 !important;
+    outline: 2px solid var(--digitv2-lightTheme-focus-visible-color, #b91900);
 }
 
 .digit-checkbox-container .digit-custom-checkbox-emp:focus-visible{
