@@ -1,5 +1,8 @@
 # Changelog
 
+## [2.0.0-dev-14] [04-Dec-2026]
+-Added FormErrorIllustration SVG
+
 ## [2.0.0-dev-09] [27-Jul-2026]
 -Added Palette and Color icon for theme page of Studio
 

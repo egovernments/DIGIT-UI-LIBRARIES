@@ -845,6 +845,7 @@ import { ManageRoles } from "./svg/ManageRoles";
 import { ChecklistIllustration } from "./svg/ChecklistIllustration";
 import { NotificationIllustration } from "./svg/NotificationIllustration";
 import { EmptyFormIllustration } from "./svg/EmptyFormIllustration";
+import { FormErrorIllustration } from "./svg/FormErrorIllustration";
 import { Devices } from "./svg/Devices";
 import { WorkflowIllustration } from "./svg/Workflowillustration";
 import { Version } from "./svg/Version";
@@ -1704,6 +1705,7 @@ export {
   Devices,
   WorkflowIllustration,
   EmptyFormIllustration,
+  FormErrorIllustration,
   Version,
   ServicePreviewIcon,
   UndrawPeopleSearch,
