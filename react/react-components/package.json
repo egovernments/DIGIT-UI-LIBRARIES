@@ -61,8 +61,8 @@
   ],
   "dependencies": {
     "@cyntler/react-doc-viewer": "1.17.1",
-    "@egovernments/digit-ui-components": "2.0.0-dev-83",
-    "@egovernments/digit-ui-svg-components": "2.0.0-dev-13",
+    "@egovernments/digit-ui-components": "2.0.0-dev-84",
+    "@egovernments/digit-ui-svg-components": "2.0.0-dev-14",
     "@googlemaps/js-api-loader": "1.13.10",
     "@hookform/resolvers": "1.3.7",
     "ajv": "8.11.2",
