@@ -1,6 +1,6 @@
-import 'dart:ui';
 import 'package:digit_ui_components/widgets/atoms/digit_action_card.dart';
 import 'package:flutter/material.dart';
+import 'package:digit_ui_components/widgets/helper_widget/popup_backdrop.dart';
 import '../../enum/app_enums.dart';
 import '../../theme/colors.dart';
 import '../atoms/digit_button.dart';
@@ -21,9 +21,7 @@ Future<dynamic> showCustomPopup({
     barrierColor: const DigitColors().overLayColor.withOpacity(.70), // Overlay color
     pageBuilder: (BuildContext dialogContext, Animation<double> animation, Animation<double> secondaryAnimation)
     {
-      return BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 2.0, sigmaY: 2.0),
-        child: builder(dialogContext),  // Provide the dialog context to the builder
+      return PopupBackdrop(child: builder(dialogContext),  // Provide the dialog context to the builder
       );
     },
     transitionDuration: transitionDuration,

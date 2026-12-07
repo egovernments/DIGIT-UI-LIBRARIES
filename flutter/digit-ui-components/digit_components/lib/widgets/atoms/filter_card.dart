@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:digit_ui_components/widgets/helper_widget/popup_backdrop.dart';
 import 'package:digit_ui_components/digit_components.dart';
 import 'package:digit_ui_components/theme/digit_extended_theme.dart';
 import 'package:digit_ui_components/widgets/molecules/digit_card.dart';
@@ -31,9 +32,7 @@ class FilterCard {
       barrierLabel: '',
       pageBuilder: (BuildContext context, Animation<double> animation,
           Animation<double> secondaryAnimation) {
-        return BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 2.0, sigmaY: 2.0),
-          child: Dialog(
+        return PopupBackdrop(child: Dialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(spacer1),
             ),
