@@ -38,7 +38,8 @@ const SubmitBar = forwardRef((props, ref) => {
       >
         <div className={`icon-label-container`}>
           {!props?.isSuffix && props?.icon && icon}
-          <h2 className="digit-button-label">{props.label}</h2>
+          {/* role="none": a button label is not a document heading (styling is unaffected). */}
+          <h2 className="digit-button-label" role="none">{props.label}</h2>
           {props?.isSuffix && props?.icon && icon}
         </div>
       </button>
