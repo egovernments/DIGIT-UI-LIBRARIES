@@ -200,7 +200,7 @@ export const FormComposer = (props) => {
     if (section.head && section.subHead) {
       return (
         <>
-          <HeaderComponent
+          <HeaderComponent headingLevel={2}
             className={`digit-card-section-header titleStyle ${section?.sectionHeadClassName || ""}`}
             id={section.headId}
           >
@@ -218,7 +218,7 @@ export const FormComposer = (props) => {
 
     if (section.head) {
       return (
-        <HeaderComponent
+        <HeaderComponent headingLevel={2}
           className={`digit-card-section-header titleStyle ${section?.sectionHeadClassName || ""}`}
           id={section.headId}
         >

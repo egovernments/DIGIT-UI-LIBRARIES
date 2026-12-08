@@ -147,8 +147,10 @@ const Button = (props) => {
       >
         {!props?.isSuffix && props?.icon && icon}
         <h2 style={{ ...props?.textStyles }} className="digit-button-label"
-          // An icon-only button leaves this heading empty; drop its heading role then (axe empty-heading).
-          role={formattedLabel ? undefined : "none"}
+          // A button label is not a document heading: the button is already named by aria-label, and
+          // keeping the h2 role puts every button into the heading outline. role="none" removes only
+          // the semantics; the element and its class (and therefore all styling) stay the same.
+          role="none"
         >
           {formattedLabel}
         </h2>

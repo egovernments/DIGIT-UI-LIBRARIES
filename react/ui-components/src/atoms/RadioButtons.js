@@ -34,6 +34,8 @@ const RadioButtons = (props) => {
     <div
       style={props?.style}
       className={`digit-radio-options-wrap ${props?.alignVertical ? "vertical" : ""} ${props?.additionalWrapperClass ? props?.additionalWrapperClass : ""}`}
+      // radiogroup makes the aria-label / aria-invalid valid here (they are not permitted on a role-less div).
+      role="radiogroup"
       aria-label={props?.label || "Radio button"}
       aria-describedby={props?.errors?.errorMessage ? "radio-error" : undefined}
       aria-invalid={props?.errors?.errorMessage ? "true" : "false"}

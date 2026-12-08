@@ -25,8 +25,10 @@ const Animation = (props) => {
   const inferredAriaLabel = getAriaLabelFromAnimationData(props?.animationData);
 
   return (
-    <div className="digit-animation" aria-label={inferredAriaLabel}>
-      <Lottie options={defaultOptions} height={props?.height} width={props?.width} />
+    // The label goes on Lottie's own element (which has a role); an aria-label on this role-less
+    // wrapper is not permitted and is ignored by screen readers.
+    <div className="digit-animation">
+      <Lottie options={defaultOptions} height={props?.height} width={props?.width} ariaLabel={inferredAriaLabel} />
     </div>
   );
 };
