@@ -12,7 +12,9 @@ import { Digit3Request } from "../atoms/Utils/Digit3Request";
  * searchMdmsV3 takes the 2.9 criteria and gives the 2.9 answer, so callers keep their shape.
  */
 
+// Records per request. 100 unless the caller asks for more; the service allows up to 1000.
 const PAGE_SIZE = 100;
+export const MAX_PAGE_SIZE = 1000;
 
 /** Query parameters the search itself reads. A data field with one of these names cannot be a query filter. */
 const RESERVED_PARAMS = ["schemaCode", "limit", "offset", "isActive", "uniqueIdentifiers", "ids"];
@@ -62,7 +64,7 @@ const asQueryParams = ({ joiner, conditions }) => {
  * @param {string} [filter] a 2.9 JSONPath filter. A plain equality goes to the search as a query parameter;
  * anything else supported is applied here, on the full master.
  */
-export const readMasterV3 = async (schemaCode, filter) => {
+export const readMasterV3 = async (schemaCode, filter, { pageSize = PAGE_SIZE } = {}) => {
   const parsed = parseMdmsFilter(filter);
   const queryParams = asQueryParams(parsed);
   const records = [];
@@ -70,13 +72,13 @@ export const readMasterV3 = async (schemaCode, filter) => {
   for (;;) {
     const response = await Digit3Request({
       url: Urls.MDMS_V3,
-      params: { schemaCode, limit: PAGE_SIZE, offset, isActive: true, ...(queryParams || {}) },
+      params: { schemaCode, limit: pageSize, offset, isActive: true, ...(queryParams || {}) },
       useCache: true,
     });
     const page = response?.mdms || [];
     records.push(...page.map((record) => record.data));
     offset += page.length;
-    if (page.length < PAGE_SIZE || offset >= (response?.totalCount || 0)) break;
+    if (page.length < pageSize || offset >= (response?.totalCount || 0)) break;
   }
   return queryParams ? records : records.filter((record) => matches(record, parsed));
 };
