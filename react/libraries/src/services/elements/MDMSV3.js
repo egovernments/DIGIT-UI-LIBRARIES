@@ -66,6 +66,14 @@ const asQueryParams = ({ joiner, conditions }) => {
  */
 export const readMasterV3 = async (schemaCode, filter, { pageSize = PAGE_SIZE } = {}) => {
   const parsed = parseMdmsFilter(filter);
+  return readParsedMaster(schemaCode, parsed, pageSize);
+};
+
+/**
+ * Reads every page of one master. Not cached here: the callers cache (react-query, MdmsService's storage), and a
+ * cache here would keep showing a master as it was before the user changed it.
+ */
+const readParsedMaster = async (schemaCode, parsed, pageSize = PAGE_SIZE) => {
   const queryParams = asQueryParams(parsed);
   const records = [];
   let offset = 0;
@@ -73,12 +81,13 @@ export const readMasterV3 = async (schemaCode, filter, { pageSize = PAGE_SIZE } 
     const response = await Digit3Request({
       url: Urls.MDMS_V3,
       params: { schemaCode, limit: pageSize, offset, isActive: true, ...(queryParams || {}) },
-      useCache: true,
     });
     const page = response?.mdms || [];
     records.push(...page.map((record) => record.data));
     offset += page.length;
-    if (page.length < pageSize || offset >= (response?.totalCount || 0)) break;
+    // The last page is the one that comes back short. totalCount, when the service sends it, can end the loop sooner.
+    const total = typeof response?.totalCount === "number" ? response.totalCount : Infinity;
+    if (page.length < pageSize || offset >= total) break;
   }
   return queryParams ? records : records.filter((record) => matches(record, parsed));
 };
@@ -94,7 +103,20 @@ export const searchMdmsV3 = async (MdmsCriteria = {}) => {
   const wanted = (MdmsCriteria.moduleDetails || []).flatMap((moduleDetail) =>
     (moduleDetail.masterDetails || []).map((masterDetail) => ({ moduleName: moduleDetail.moduleName, ...masterDetail }))
   );
-  const answers = await Promise.all(wanted.map(({ moduleName, name, filter }) => readMasterV3(`${moduleName}.${name}`, filter)));
+  // Several callers' criteria can arrive here merged into one (MdmsService's debounced call). A filter that cannot
+  // be read on DIGIT 3.0 fails only its own master, which is left out of the answer, not the whole merged call.
+  const answers = await Promise.all(
+    wanted.map(({ moduleName, name, filter }) => {
+      let parsed;
+      try {
+        parsed = parseMdmsFilter(filter);
+      } catch (error) {
+        console.error(`${moduleName}.${name}: ${error.message}`);
+        return [];
+      }
+      return readParsedMaster(`${moduleName}.${name}`, parsed);
+    })
+  );
   const MdmsRes = {};
   wanted.forEach(({ moduleName, name }, index) => {
     if (answers[index].length === 0) return;

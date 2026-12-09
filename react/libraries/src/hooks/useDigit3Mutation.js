@@ -40,7 +40,8 @@ const useDigit3Mutation = ({ url, method = "POST", params = {}, body = {}, heade
     mutateAsync,
     revalidate: () => {
       if (data) {
-        client.invalidateQueries({ queryKey: [url, changeQueryName] });
+        // Refresh every useDigit3API read of the same url (its keys are ["DIGIT3", method, url, ...]).
+        client.invalidateQueries({ predicate: (query) => query.queryKey?.[0] === "DIGIT3" && query.queryKey?.[2] === url });
       }
     },
   };

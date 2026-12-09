@@ -12,6 +12,8 @@ import Axios from "axios";
  * - params are sent as given; a list is sent as one parameter per item; an empty value is left out.
  * - A DIGIT 3.0 error list (`[{ code, message }]`) is given as `{ Errors: [...] }`, which is where callers of
  *   Request already look.
+ * - A 401 (no valid login) clears the session and sends the user to the login page, as Request's error handler
+ *   does for 2.9's InvalidAccessTokenException.
  *
  * @param {Object} request
  * @param {string} request.url
@@ -19,13 +21,16 @@ import Axios from "axios";
  * @param {Object} [request.params] query parameters
  * @param {Object|FormData} [request.data] the body, for POST, PUT and PATCH
  * @param {Object} [request.headers]
- * @param {boolean} [request.useCache] keep the answer for the page's lifetime and reuse it for the same call
+ * @param {boolean} [request.useCache] reuse the answer to the same call by the same user for CACHE_TIME_MS
  * @param {boolean} [request.auth] send the login token; true by default
  * @returns {Promise<Object>} the response body
  */
 
 window.Digit = window.Digit || {};
 window.Digit = { ...window.Digit, RequestCache: window.Digit.RequestCache || {} };
+
+/** How long a cached answer (useCache) is reused. */
+const CACHE_TIME_MS = 5 * 60 * 1000;
 
 const isEmpty = (value) => value === undefined || value === null || value === "";
 
@@ -37,15 +42,28 @@ const asQuery = (params = {}) => {
   return query;
 };
 
+/** The login is missing or no longer valid: clear the session and open the login page, coming back here after. */
+const sendToLogin = () => {
+  const isEmployee = window.location.pathname.split("/").includes("employee");
+  localStorage.clear();
+  sessionStorage.clear();
+  window.location.href =
+    (isEmployee ? `/${window?.contextPath}/employee/user/login` : `/${window?.contextPath}/citizen/login`) +
+    `?from=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+};
+
 export const Digit3Request = async ({ url, method = "GET", params = {}, data, headers = {}, useCache = false, auth = true }) => {
   const verb = String(method).toUpperCase();
   const query = asQuery(params);
-  const key = `DIGIT3.${verb}.${url}.${query.toString()}`;
-  if (useCache && window.Digit.RequestCache[key]) {
-    return window.Digit.RequestCache[key];
+  const user = window?.Digit?.UserService?.getUser?.();
+  // The answer depends on who asks: DIGIT 3.0 takes the user and the tenant from the login token.
+  const key = `DIGIT3.${user?.info?.uuid || "anonymous"}.${verb}.${url}.${query.toString()}`;
+  const cached = useCache ? window.Digit.RequestCache[key] : undefined;
+  if (cached && Date.now() - cached.at < CACHE_TIME_MS) {
+    return cached.answer;
   }
 
-  const token = auth ? window?.Digit?.UserService?.getUser?.()?.access_token : null;
+  const token = auth ? user?.access_token : null;
   try {
     const response = await Axios({
       method: verb,
@@ -56,12 +74,15 @@ export const Digit3Request = async ({ url, method = "GET", params = {}, data, he
     });
     const answer = response?.data || {};
     if (useCache && Object.keys(answer).length !== 0) {
-      window.Digit.RequestCache[key] = answer;
+      window.Digit.RequestCache[key] = { answer, at: Date.now() };
     }
     return answer;
   } catch (error) {
     if (Array.isArray(error?.response?.data)) {
       error.response.data = { Errors: error.response.data };
+    }
+    if (auth && error?.response?.status === 401) {
+      sendToLogin();
     }
     throw error;
   }

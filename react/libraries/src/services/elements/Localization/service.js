@@ -20,12 +20,16 @@ const fetchMessages = async ({ modules = [], locale, tenantId }) => {
       useCache: false,
     });
   }
-  const answers = await Promise.all(
-    modules
-      .filter(Boolean)
-      .map((module) => Digit3Request({ url: Urls.localizationV3, params: { module, locale } }))
-  );
-  return { messages: answers.flatMap((answer) => answer?.messages || []) };
+  const wanted = modules.filter(Boolean);
+  const answers = await Promise.allSettled(wanted.map((module) => Digit3Request({ url: Urls.localizationV3, params: { module, locale } })));
+  // One module failing costs only its own messages, as a missing module did in 2.9's single call.
+  // If every module fails, the error is passed on.
+  const failed = answers.filter((answer) => answer.status === "rejected");
+  if (wanted.length > 0 && failed.length === wanted.length) throw failed[0].reason;
+  answers.forEach((answer, index) => {
+    if (answer.status === "rejected") console.error(`Localization: could not read module ${wanted[index]} for ${locale}`, answer.reason);
+  });
+  return { messages: answers.flatMap((answer) => (answer.status === "fulfilled" ? answer.value?.messages || [] : [])) };
 };
 
 const LOCALE_LIST = (locale) => `Locale.${locale}.List`;
