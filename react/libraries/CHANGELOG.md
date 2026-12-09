@@ -8,6 +8,7 @@
 - Localization: `GET /localization/v3/messages?module=&locale=`, one call per module.
 - Filestore: `POST /filestore/v3/files/upload` and `GET /filestore/v3/files/download-urls`.
 - `Request`: no `_` timestamp parameter on a DIGIT 3.0 `GET`; new option `setTenantParam` (default true).
+- `useCustomAPIHook`: the query parameters are part of the cache key, so two `GET`s to one url with different parameters no longer share an answer.
 
 ## [2.0.0-dev-02] [08-Dec-2025]
 - Migrated localization caching from localStorage to IndexedDB
