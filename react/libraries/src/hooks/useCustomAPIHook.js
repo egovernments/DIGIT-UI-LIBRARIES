@@ -46,10 +46,7 @@ const useCustomAPIHook = ({
 
   const stableBody = useMemo(() => JSON.stringify(body), [body]);
 
-  // The query parameters are part of the key: two GETs to one url that differ only in params are different reads.
-  const stableParams = useMemo(() => JSON.stringify(params), [params]);
-
-  const queryKey = useMemo(() => [url, changeQueryName, stableBody, stableParams], [url, changeQueryName, stableBody, stableParams]);
+  const queryKey = useMemo(() => [url, changeQueryName, stableBody], [url, changeQueryName, stableBody]);
 
   const fetchData = async () => {
     try {

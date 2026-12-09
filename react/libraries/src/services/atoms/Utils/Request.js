@@ -1,5 +1,4 @@
 import Axios from "axios";
-import { isDigit3 } from "./platform";
 
 /**
  * Custom Request to make all api calls
@@ -63,7 +62,6 @@ export const Request = async ({
   locale = true,
   authHeader = false,
   setTimeParam = true,
-  setTenantParam = true,
   userDownload = false,
   noRequestInfo = false,
   multipartFormData = false,
@@ -120,8 +118,7 @@ export const Request = async ({
     if (value) {
       return value;
     }
-  } else if (setTimeParam && !(isDigit3() && method.toUpperCase() === "GET")) {
-    // Not on a DIGIT 3.0 GET: 3.0 services read a parameter they do not know as a filter (MDMS finds nothing).
+  } else if (setTimeParam) {
     params._ = Date.now();
   }
   if (reqTimestamp) {
@@ -155,7 +152,7 @@ export const Request = async ({
     Digit.SessionStorage.get("userType") === "citizen"
       ? Digit.ULBService.getStateId()
       : Digit.ULBService.getCurrentTenantId() || Digit.ULBService.getStateId();
-  if (setTenantParam && !params["tenantId"] && window?.globalConfigs?.getConfig("ENABLE_SINGLEINSTANCE")) {
+  if (!params["tenantId"] && window?.globalConfigs?.getConfig("ENABLE_SINGLEINSTANCE")) {
     params["tenantId"] = tenantInfo;
   }
 

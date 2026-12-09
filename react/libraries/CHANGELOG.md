@@ -7,8 +7,8 @@
 - User: `UserService.userSearch` answers with the logged-in user from the login token.
 - Localization: `GET /localization/v3/messages?module=&locale=`, one call per module.
 - Filestore: `POST /filestore/v3/files/upload` and `GET /filestore/v3/files/download-urls`.
-- `Request`: no `_` timestamp parameter on a DIGIT 3.0 `GET`; new option `setTenantParam` (default true).
-- `useCustomAPIHook`: the query parameters are part of the cache key, so two `GET`s to one url with different parameters no longer share an answer.
+- New `Digit3Request` (`Digit.Digit3Request`) sends a call to a DIGIT 3.0 service: bearer token, no `RequestInfo`, no added parameters. `Request` is unchanged and stays for 2.9 routes.
+- New hooks `useDigit3API` and `useDigit3Mutation`, the DIGIT 3.0 counterparts of `useCustomAPIHook` and `useCustomAPIMutationHook`.
 
 ## [2.0.0-dev-02] [08-Dec-2025]
 - Migrated localization caching from localStorage to IndexedDB

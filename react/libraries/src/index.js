@@ -4,6 +4,7 @@ import mergeConfig from "./config/mergeConfig";
 import { useStore } from "./services/index";
 import { initI18n } from "./translations/index";
 import { Request } from "./services/atoms/Utils/Request";
+import { Digit3Request } from "./services/atoms/Utils/Digit3Request";
 
 import { Storage, PersistantStorage } from "./services/atoms/Utils/Storage";
 import { UploadServices } from "./services/atoms/UploadServices";
@@ -56,6 +57,7 @@ const initLibraries = () => {
   setupLibraries("Enums", Enums);
   setupLibraries("LocationService", LocationService);
   setupLibraries("CustomService",CustomService)
+  setupLibraries("Digit3Request", Digit3Request);
   setupLibraries("LocalityService", LocalityService);
   setupLibraries("LoginService", LoginService);
   setupLibraries("LocalizationService", LocalizationService);
@@ -88,4 +90,4 @@ const initLibraries = () => {
   });
 };
 
-export { initLibraries, Enums, Hooks, subFormRegistry ,Request};
+export { initLibraries, Enums, Hooks, subFormRegistry ,Request, Digit3Request};

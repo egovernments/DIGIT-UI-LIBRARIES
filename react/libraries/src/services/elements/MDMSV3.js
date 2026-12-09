@@ -1,5 +1,5 @@
 import Urls from "../atoms/urls";
-import { Request } from "../atoms/Utils/Request";
+import { Digit3Request } from "../atoms/Utils/Digit3Request";
 
 /**
  * MDMS reads on DIGIT 3.0.
@@ -15,7 +15,7 @@ import { Request } from "../atoms/Utils/Request";
 const PAGE_SIZE = 100;
 
 /** Query parameters the search itself reads. A data field with one of these names cannot be a query filter. */
-const RESERVED_PARAMS = ["schemaCode", "limit", "offset", "isActive", "uniqueIdentifiers", "tenantId", "_"];
+const RESERVED_PARAMS = ["schemaCode", "limit", "offset", "isActive", "uniqueIdentifiers", "ids"];
 
 const CONDITION = /^\(?\s*@\.([A-Za-z0-9_.-]+)\s*(===|==|!==|!=)\s*(?:'([^']*)'|"([^"]*)"|(true|false|null|-?\d+(?:\.\d+)?))\s*\)?$/;
 
@@ -68,13 +68,10 @@ export const readMasterV3 = async (schemaCode, filter) => {
   const records = [];
   let offset = 0;
   for (;;) {
-    const response = await Request({
-      method: "GET",
+    const response = await Digit3Request({
       url: Urls.MDMS_V3,
       params: { schemaCode, limit: PAGE_SIZE, offset, isActive: true, ...(queryParams || {}) },
       useCache: true,
-      setTimeParam: false,
-      setTenantParam: false,
     });
     const page = response?.mdms || [];
     records.push(...page.map((record) => record.data));

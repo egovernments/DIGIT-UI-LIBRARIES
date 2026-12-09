@@ -5,6 +5,7 @@ import { Request } from "../../atoms/Utils/Request";
 import { ApiCacheService } from "../../atoms/ApiCacheService";
 import { IndexedDbStorage } from "../../atoms/Utils/IndexedDbStorage";
 import { isDigit3 } from "../../atoms/Utils/platform";
+import { Digit3Request } from "../../atoms/Utils/Digit3Request";
 
 /**
  * The messages of the modules, as { messages: [...] }.
@@ -22,9 +23,7 @@ const fetchMessages = async ({ modules = [], locale, tenantId }) => {
   const answers = await Promise.all(
     modules
       .filter(Boolean)
-      .map((module) =>
-        Request({ method: "GET", url: Urls.localizationV3, params: { module, locale }, useCache: false, setTimeParam: false, setTenantParam: false })
-      )
+      .map((module) => Digit3Request({ url: Urls.localizationV3, params: { module, locale } }))
   );
   return { messages: answers.flatMap((answer) => answer?.messages || []) };
 };

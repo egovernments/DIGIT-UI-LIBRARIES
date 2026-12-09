@@ -29,6 +29,8 @@ import { useTenants } from "./useTenants";
 import useWorkflowDetails from "./workflow";
 import useCustomAPIHook from "./useCustomAPIHook";
 import useCustomAPIMutationHook from "./useCustomAPIMutationHook";
+import useDigit3API from "./useDigit3API";
+import useDigit3Mutation from "./useDigit3Mutation";
 import useUpdateCustom from "./useUpdateCustom";
 
 
@@ -202,6 +204,8 @@ const Hooks = {
   useRouteSubscription,
   useCustomAPIHook,
   useCustomAPIMutationHook,
+  useDigit3API,
+  useDigit3Mutation,
   useWorkflowDetailsV2,
   useUpdateCustom,
   useCustomMDMS,
