@@ -1,5 +1,6 @@
 import Axios from "axios";
 import { isDigit3 } from "./platform";
+import { digit3Route } from "./digit3Routes";
 
 /**
  * Custom Request to make all api calls
@@ -70,6 +71,11 @@ export const Request = async ({
   multipartData = {},
   reqTimestamp = false,
 }) => {
+  if (isDigit3()) {
+    // A 2.9 route that DIGIT 3.0 does not have: send the 3.0 request, answer in the 2.9 shape (./digit3Routes.js).
+    const translated = digit3Route({ method, url, data, params }, Request);
+    if (translated) return translated;
+  }
   const ts = new Date().getTime();
   if (method.toUpperCase() === "POST") {
    

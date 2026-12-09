@@ -9,6 +9,7 @@
 - Filestore: `POST /filestore/v3/files/upload` and `GET /filestore/v3/files/download-urls`.
 - `Request`: no `_` timestamp parameter on a DIGIT 3.0 `GET`; new option `setTenantParam` (default true).
 - `useCustomAPIHook`: the query parameters are part of the cache key, so two `GET`s to one url with different parameters no longer share an answer.
+- `Request` on DIGIT 3.0 answers these 2.9 routes with the 3.0 request and the 2.9 answer shape, so modules that write the route into the call need no change (`services/atoms/Utils/digit3Routes.js`): MDMS `v1/_search`, `v2/_search`, `v2/_create/{schemaCode}`, `v2/_update/{schemaCode}`, `schema/v1/_search`, `schema/v1/_create`; localization `messages/v1/_search` and `_upsert`.
 
 ## [2.0.0-dev-02] [08-Dec-2025]
 - Migrated localization caching from localStorage to IndexedDB

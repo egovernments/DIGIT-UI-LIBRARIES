@@ -14,6 +14,7 @@ const Urls = {
   MDMS_V2:`/${mdmsV2Path}/v1/_search`,
   // DIGIT 3.0 (see services/atoms/Utils/platform.js)
   MDMS_V3: `/${mdmsV2Path}/v2`,
+  MDMS_SCHEMA_V3: `/${mdmsV2Path}/v1/schema`,
   localizationV3: `/localization/v3/messages`,
   FileStoreV3: "/filestore/v3/files/upload",
   FileFetchV3: "/filestore/v3/files/download-urls",
