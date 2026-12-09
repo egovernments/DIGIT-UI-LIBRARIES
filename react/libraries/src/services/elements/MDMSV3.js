@@ -5,14 +5,14 @@ import { Request } from "../atoms/Utils/Request";
  * MDMS reads on DIGIT 3.0.
  *
  * 2.9 took one POST with a list of modules and masters and answered { MdmsRes: { module: { master: [...] } } }.
- * DIGIT 3.0 has one read: GET /mdms-v2/v2?schemaCode=module.master, one master per call, 100 records unless a
- * limit is given and 1000 at most. Every query parameter it does not know is read as a filter on the record's data.
+ * DIGIT 3.0 has one read: GET /mdms-v2/v2?schemaCode=module.master, one master per call. It is read here in pages of
+ * 100 records (the service allows 1000 at most). Every query parameter it does not know is read as a filter on the record's data.
  * The tenant comes from the login token, so the tenantId of the criteria is not sent.
  *
  * searchMdmsV3 takes the 2.9 criteria and gives the 2.9 answer, so callers keep their shape.
  */
 
-const PAGE_SIZE = 1000;
+const PAGE_SIZE = 100;
 
 /** Query parameters the search itself reads. A data field with one of these names cannot be a query filter. */
 const RESERVED_PARAMS = ["schemaCode", "limit", "offset", "isActive", "uniqueIdentifiers", "tenantId", "_"];
