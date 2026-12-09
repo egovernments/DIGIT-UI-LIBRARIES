@@ -8,7 +8,6 @@
 # Docs: https://github.com/egovernments/DIGIT-DevOps/blob/master/docs/workflows/setup.md
 name: Build — Setup
 run-name: Build — Setup · ${{ inputs.mode }}
-
 on:
   workflow_dispatch:
     inputs:
@@ -36,14 +35,212 @@ on:
         default: master
         options:
           - master
+          - develop
+          - 0.2.0-Develop
+          - 0.2.0-beta.1-stable
+          - 0.2.0-beta.2-stable
+          - 0.2.0-beta.3-stable
+          - 0.2.0-beta.4-stable
+          - 0.2.0-beta.5-stable
+          - 0.2.0-beta.6-stable
+          - 0.2.0-beta.7-stable
+          - 0.2.0-beta.8-stable
+          - 213DUCE
+          - "3384"
+          - "3559"
+          - ACTION_BUTTON_ICONS
+          - Audit_Fixes
+          - BACKUP-DEVELOP-v0.2.1
+          - BACKUP-DEVELOP-v0.2.3-REACT-19
+          - BUGFIX-1100-develop
+          - BUGFIX/DUCE-2222
+          - BUGFIX/HCMPRE-0000
+          - BUGFIX/HCMPRE-0023
+          - BUGFIX/HCMPRE-0102
+          - BUGFIX/HCMPRE-1010
+          - BUGFIX/HCMPRE-1023
+          - BUGFIX/HCMPRE-1110
+          - BUGFIX/HCMPRE-2796
+          - BUGFIX/HCMPRE-3217
+          - BUGFIX/HCMPRE-3969
+          - BUGFIX/HCMPRE-3969-runtime-fix
+          - BUGFIX/HCMPRE-4331
+          - BUGFIX/HCMPRE-4446
+          - BUGFIX/HCMPRE-4587
+          - BUGFIX/HCMPRE-4600
+          - BUGFIX/HCMPRE-4620
+          - BUGFIX/HCMPRE-4723
+          - BUGFIX/HCMPRE-9876
+          - BUGFIX/HCMPRE-PaginationForInbox
+          - BUGFIX/HCMPRE-PaginationForInboxTwo
+          - BUILD-CHECK
+          - BUILD-ISSUE-CHECK
+          - BoundaryFilter.js
+          - Build-Fix
+          - Build-Issue-Check
+          - BuildIssue-Fix
+          - Button-Title
+          - CSS-VERSION-FIX
+          - CUSTOMROW-PROPS
+          - Checkbox-Id
+          - Checkbox-Update
+          - CustomSvg-add
+          - DATE
+          - DEVELOP-FIX-CHECK
+          - DPG-2154-ui-changes
+          - DPG-2154-ui-changes-requires-in-the-components
+          - DPG-2191-publish-package-to-pub-dev
+          - DPG-2263-timeline-steps
+          - DPG-2264
+          - DPG-2312
+          - DPG-2353
+          - DPG-2356-story-book-flutter
+          - DPG-2356-story-book-for-flutter
+          - DPG-2377
+          - DPG-2381
+          - DPG-2382
+          - DPG-2385
+          - DPG-2398
+          - DPG-2406
+          - DPG-2407
+          - DPG-2410
+          - DPG-2438
+          - DPG-2442
+          - DPG-2443
+          - DPG-2485
+          - DPG-2490
+          - DPG-2491
+          - DUCE-0000
+          - DUCE-0001
+          - DUCE-0002
+          - DUCE-0003
+          - DUCE-0004
+          - DUCE-0005
+          - DUCE-0006
+          - DUCE-0007
+          - DUCE-0010
+          - DUCE-0011
+          - DUCE-0012
+          - DUCE-0013
+          - DUCE-0021
+          - DUCE-0023
+          - DUCE-0024
+          - DUCE-1111
+          - DUCE-211-2
+          - DUCE-211-3
+          - DUCE-211-4
+          - DUCE-211-5
+          - DUCE-211-6
+          - DUCE-211-UI-2
+          - DUCE-213-DEVELOP
+          - ErrorMessage-Update
+          - ErrorTimeline-SelectionCard
+          - FEATURE/CustomDropdown
+          - FEATURE/DUCE-0000
+          - FEATURE/DUCE-0001
+          - FEATURE/DUCE-0002
+          - FEATURE/DUCE-0101
+          - FEATURE/DUCE-1000
+          - FEATURE/DUCE-213
+          - FEATURE/DUCE-217
+          - FEATURE/DUCE-222
+          - FEATURE/DUCE-4734
+          - FEATURE/DUCE-4735
+          - FEATURE/HCMPRE-0000
+          - FEATURE/HCMPRE-0001
+          - FEATURE/HCMPRE-0003
+          - FEATURE/HCMPRE-0010
+          - FEATURE/HCMPRE-0123
+          - FEATURE/HCMPRE-0234
+          - FEATURE/HCMPRE-0345
+          - FEATURE/HCMPRE-1010
+          - FEATURE/HCMPRE-1023
+          - FEATURE/HCMPRE-1834
+          - FEATURE/HCMPRE-2556
+          - FEATURE/HCMPRE-2557
+          - FEATURE/HCMPRE-2697
+          - FEATURE/HCMPRE-2820
+          - FEATURE/HCMPRE-2825
+          - FEATURE/HCMPRE-3333
+          - FEATURE/HCMPRE-3399
+          - FEATURE/HCMPRE-3434
+          - FEATURE/HCMPRE-3480
+          - FEATURE/HCMPRE-3969
+          - FEATURE/HCMPRE-4150
+          - FEATURE/HCMPRE-4364
+          - FEATURE/HCMPRE-4371
+          - FEATURE/HCMPRE-4587
+          - FEATURE/HCMPRE-4620
+          - FEATURE/HCMPRE-4645
+          - FEATURE/HCMPRE-4723
+          - FEATURE/HCMPRE-4746
+          - FEATURE/HCMPRE-4771
+          - FEATURE/HCMPRE-5656
+          - FEATURE/HDDF-9999
+          - FilterCard-Label-Fix
+          - Fix-FormComposer
+          - HCM-APP-CONFIGURE-UPDATE
+          - HCMPRE-135
+          - HCMPRE-1766
+          - HCMPRE-1887-semantical-widgets
+          - HCMPRE-1887-semanticals
+          - HCMPRE-2262-alignment-issues
+          - HCMPRE-2428
+          - HCMPRE-28_HCM
+          - HDDF-4956-multiselect-dropdown
+          - HDDF-multiselect-dropdown
+          - HLM-4505-creation-of-core-components
+          - HLM-5156
+          - HLM-5902
+          - HLM-5951
+          - HLM-5990
+          - HLM-6172
+          - Hamburger-Enhancement
+          - Hamburger-Update
+          - INbox-Update
+          - ISSUE-2838
+          - ISSUE-CHECK
+          - LOCALIZATION-FIXES-NEW
+          - ManualPagination-table
+          - MobileSidebar-Issue-Fix
+          - NEW-CSS-FIXES
+          - OTP-FIX
+          - PATTERN-FIX
+          - REACT-UI-COMPONENTS-STORYBOOK
+          - React-Storybook-Fixes
+          - RemoveableTag-Update
+          - STORIES_UPDATE_DOCS
+          - STUDIO-FIX-1
+          - STUDIO-NEW
+          - STUDIO-SVG-1
+          - STUDIO-SVG-2
+          - ShpIcon
+          - Stepper-Tag-Update
+          - Storybook-Audit-Fixes-1
+          - Storybook-Audit-Fixes2
+          - Studio-dependent-document
+          - TABDATA-CUSTOM-ROW
+          - TYPOGRAPHY-UPDATE
+          - Tab-Accordion
+          - Table-Fix
+          - Table-Molecule
+          - Table-Pagination-Fix
+          - Timeline-Elements-Fix
+          - Timeline-Molecule
+          - Tooltip-Header
+          - Tulika-eGov-patch-1
+          - Tulika-eGov-patch-2
+          - UCEM-211-UI
+          - UI/ux-audit-hcm-app-2005
+          - Ui-Components
+          - Update-Panels
       auth_mode:
         description: "Code Build /actions sign-in method (full mode; defaults to your last pick)"
         type: choice
         options:
-          - PAT     # paste a fine-grained token (default)
-          - OAuth   # Sign in with GitHub (via the shared broker Worker)
+          - PAT # paste a fine-grained token (default)
+          - OAuth # Sign in with GitHub (via the shared broker Worker)
         default: PAT
-
 jobs:
   setup:
     uses: egovernments/DIGIT-DevOps/.github/workflows/reusable-setup.yaml@reusable-build-v1
