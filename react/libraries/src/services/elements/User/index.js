@@ -1,6 +1,7 @@
 import Urls from "../../atoms/urls";
 import { Request, ServiceRequest } from "../../atoms/Utils/Request";
 import { Storage } from "../../atoms/Utils/Storage";
+import { isDigit3 } from "../../atoms/Utils/platform";
 
 export const UserService = {
   authenticate: async(details) => {
@@ -135,7 +136,14 @@ export const UserService = {
     });
   },
   userSearch: async (tenantId, data, filters) => {
-    
+    if (isDigit3()) {
+      // DIGIT 3.0 has no user search. The logged-in user comes from the login token (kept by setUser);
+      // a search for anyone else finds nobody.
+      const info = UserService.getUser()?.info;
+      const asked = (list) => !Array.isArray(list) || list.length === 0;
+      const isSelf = info && (asked(data?.uuid) || data.uuid.includes(info.uuid)) && (!data?.userName || data.userName === info.userName);
+      return { user: isSelf ? [info] : [] };
+    }
     return ServiceRequest({
       url: Urls.UserSearch,
       params: { ...filters },

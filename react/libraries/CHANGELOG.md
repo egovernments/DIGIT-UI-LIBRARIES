@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.0.0-dev-18] [09-Dec-2026]
+- DIGIT 3.0 support, switched on by `DIGIT_PLATFORM_VERSION: "3.0"` in globalConfigs (`Digit.Utils.isDigit3()`). Without it nothing changes.
+- MDMS: every read (`MdmsService.init`, `call`, `getDataByCriteria`, `getMultipleTypes*`, `useCustomMDMS` in both modes) becomes one `GET /mdms-v2/v2?schemaCode=module.master` per master, with paging and `isActive=true`. Answers keep the `MdmsRes[module][master]` shape. A JSONPath filter that is a plain equality goes as a query parameter; `==`/`!=` joined by `&&` or `||` is applied in the browser; anything else throws.
+- Access control: `AccessControlService.getAccessControl` builds its answer from the `ACCESSCONTROL-ROLEACTIONS.roleactions` and `ACCESSCONTROL-ACTIONS-TEST.actions-test` masters.
+- User: `UserService.userSearch` answers with the logged-in user from the login token.
+- Localization: `GET /localization/v3/messages?module=&locale=`, one call per module.
+- Filestore: `POST /filestore/v3/files/upload` and `GET /filestore/v3/files/download-urls`.
+- `Request`: no `_` timestamp parameter on a DIGIT 3.0 `GET`; new option `setTenantParam` (default true).
+
 ## [2.0.0-dev-02] [08-Dec-2025]
 - Migrated localization caching from localStorage to IndexedDB
 

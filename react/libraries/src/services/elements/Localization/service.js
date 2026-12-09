@@ -4,6 +4,30 @@ import i18next from "i18next";
 import { Request } from "../../atoms/Utils/Request";
 import { ApiCacheService } from "../../atoms/ApiCacheService";
 import { IndexedDbStorage } from "../../atoms/Utils/IndexedDbStorage";
+import { isDigit3 } from "../../atoms/Utils/platform";
+
+/**
+ * The messages of the modules, as { messages: [...] }.
+ * 2.9: one POST for all modules. DIGIT 3.0: GET /localization/v3/messages?module=&locale=, one module per call;
+ * the tenant comes from the login token.
+ */
+const fetchMessages = async ({ modules = [], locale, tenantId }) => {
+  if (!isDigit3()) {
+    return Request({
+      url: Urls.localization,
+      params: { module: modules.join(","), locale, tenantId },
+      useCache: false,
+    });
+  }
+  const answers = await Promise.all(
+    modules
+      .filter(Boolean)
+      .map((module) =>
+        Request({ method: "GET", url: Urls.localizationV3, params: { module, locale }, useCache: false, setTimeParam: false, setTenantParam: false })
+      )
+  );
+  return { messages: answers.flatMap((answer) => answer?.messages || []) };
+};
 
 const LOCALE_LIST = (locale) => `Locale.${locale}.List`;
 const LOCALE_ALL_LIST = () => `Locale.List`;
@@ -140,11 +164,7 @@ export const LocalizationService = {
       }
 
       try {
-        const data = await Request({
-          url: Urls.localization,
-          params: { module: allModules.join(","), locale, tenantId },
-          useCache: false
-        });
+        const data = await fetchMessages({ modules: allModules, locale, tenantId });
 
         if (data?.messages) {
           // Update cache with fresh data
@@ -170,11 +190,7 @@ export const LocalizationService = {
   getUpdatedMessages: async ({ modules = [], locale = Digit.Utils.getDefaultLanguage(), tenantId }) => {
     try {
       const [, messages] = await LocalizationStore.get(locale, modules);
-      const data = await Request({
-        url: Urls.localization,
-        params: { module: modules.join(","), locale, tenantId },
-        useCache: false
-      });
+      const data = await fetchMessages({ modules, locale, tenantId });
 
       if (data?.messages) {
         const uniques = getUniqueData(messages, data.messages);
@@ -248,11 +264,7 @@ export const LocalizationService = {
     try {
       const messages = [];
       if (modules.length > 0) {
-        const data = await Request({
-          url: Urls.localization,
-          params: { module: modules.join(","), locale: locale, tenantId },
-          useCache: false
-        });
+        const data = await fetchMessages({ modules, locale, tenantId });
 
         if (data?.messages) {
           messages.push(...data.messages);

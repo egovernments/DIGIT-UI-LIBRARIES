@@ -1,7 +1,7 @@
 import { Request } from "../atoms/Utils/Request";
 
 export const CustomService = {
-  getResponse: ({ url, params, body, plainAccessRequest,useCache=true,userService=true,setTimeParam=true,userDownload=false,auth=true, headers={}, method="POST"}) =>  Request({
+  getResponse: ({ url, params, body, plainAccessRequest,useCache=true,userService=true,setTimeParam=true,setTenantParam=true,userDownload=false,auth=true, headers={}, method="POST"}) =>  Request({
       url: url,
       data: body,
       useCache,
@@ -12,7 +12,8 @@ export const CustomService = {
       headers: headers,
       plainAccessRequest: plainAccessRequest,
       userDownload:userDownload,
-      setTimeParam
+      setTimeParam,
+      setTenantParam
     })
 };
 
