@@ -4,6 +4,33 @@ import i18next from "i18next";
 import { Request } from "../../atoms/Utils/Request";
 import { ApiCacheService } from "../../atoms/ApiCacheService";
 import { IndexedDbStorage } from "../../atoms/Utils/IndexedDbStorage";
+import { isDigit3 } from "../../atoms/Utils/platform";
+import { Digit3Request } from "../../atoms/Utils/Digit3Request";
+
+/**
+ * The messages of the modules, as { messages: [...] }.
+ * 2.9: one POST for all modules. DIGIT 3.0: GET /localization/v3/messages?module=&locale=, one module per call;
+ * the tenant comes from the login token.
+ */
+const fetchMessages = async ({ modules = [], locale, tenantId }) => {
+  if (!isDigit3()) {
+    return Request({
+      url: Urls.localization,
+      params: { module: modules.join(","), locale, tenantId },
+      useCache: false,
+    });
+  }
+  const wanted = modules.filter(Boolean);
+  const answers = await Promise.allSettled(wanted.map((module) => Digit3Request({ url: Urls.localizationV3, params: { module, locale } })));
+  // One module failing costs only its own messages, as a missing module did in 2.9's single call.
+  // If every module fails, the error is passed on.
+  const failed = answers.filter((answer) => answer.status === "rejected");
+  if (wanted.length > 0 && failed.length === wanted.length) throw failed[0].reason;
+  answers.forEach((answer, index) => {
+    if (answer.status === "rejected") console.error(`Localization: could not read module ${wanted[index]} for ${locale}`, answer.reason);
+  });
+  return { messages: answers.flatMap((answer) => (answer.status === "fulfilled" ? answer.value?.messages || [] : [])) };
+};
 
 const LOCALE_LIST = (locale) => `Locale.${locale}.List`;
 const LOCALE_ALL_LIST = () => `Locale.List`;
@@ -140,11 +167,7 @@ export const LocalizationService = {
       }
 
       try {
-        const data = await Request({
-          url: Urls.localization,
-          params: { module: allModules.join(","), locale, tenantId },
-          useCache: false
-        });
+        const data = await fetchMessages({ modules: allModules, locale, tenantId });
 
         if (data?.messages) {
           // Update cache with fresh data
@@ -170,11 +193,7 @@ export const LocalizationService = {
   getUpdatedMessages: async ({ modules = [], locale = Digit.Utils.getDefaultLanguage(), tenantId }) => {
     try {
       const [, messages] = await LocalizationStore.get(locale, modules);
-      const data = await Request({
-        url: Urls.localization,
-        params: { module: modules.join(","), locale, tenantId },
-        useCache: false
-      });
+      const data = await fetchMessages({ modules, locale, tenantId });
 
       if (data?.messages) {
         const uniques = getUniqueData(messages, data.messages);
@@ -248,11 +267,7 @@ export const LocalizationService = {
     try {
       const messages = [];
       if (modules.length > 0) {
-        const data = await Request({
-          url: Urls.localization,
-          params: { module: modules.join(","), locale: locale, tenantId },
-          useCache: false
-        });
+        const data = await fetchMessages({ modules, locale, tenantId });
 
         if (data?.messages) {
           messages.push(...data.messages);

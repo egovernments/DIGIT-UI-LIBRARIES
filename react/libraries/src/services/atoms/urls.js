@@ -12,6 +12,11 @@ const Urls = {
     revenue_localities: `/egov-location/location/v11/boundarys/_search?hierarchyTypeCode=REVENUE&boundaryType=Locality`,
   },
   MDMS_V2:`/${mdmsV2Path}/v1/_search`,
+  // DIGIT 3.0 (see services/atoms/Utils/platform.js)
+  MDMS_V3: `/${mdmsV2Path}/v2`,
+  localizationV3: `/localization/v3/messages`,
+  FileStoreV3: "/filestore/v3/files/upload",
+  FileFetchV3: "/filestore/v3/files/download-urls",
   pgr_search: `/pgr-services/v2/request/_search`,
   pgr_update: `/pgr-services/v2/request/_update`,
   filter_data: `https://run.mocky.io/v3/597a50a0-90e5-4a45-b82e-8a2186b760bd`,

@@ -3,6 +3,8 @@ import { ApiCacheService } from "../atoms/ApiCacheService";
 import Urls from "../atoms/urls";
 import { Request, ServiceRequest } from "../atoms/Utils/Request";
 import { PersistantStorage } from "../atoms/Utils/Storage";
+import { isDigit3 } from "../atoms/Utils/platform";
+import { searchMdmsV3 } from "./MDMSV3";
 
 // export const stringReplaceAll = (str = "", searcher = "", replaceWith = "") => {
 //   if (searcher == "") return str;
@@ -1448,13 +1450,16 @@ const debouncedCall = ({ serviceName, url, data, useCache, params }, resolve, re
       mergedData[params.tenantId] = {};
       let callPromises = [...mergedPromises[params.tenantId]];
       mergedPromises[params.tenantId] = [];
-      ServiceRequest({
-        serviceName,
-        url,
-        data: callData,
-        useCache,
-        params,
-      })
+      (isDigit3()
+        ? searchMdmsV3(callData.MdmsCriteria)
+        : ServiceRequest({
+            serviceName,
+            url,
+            data: callData,
+            useCache,
+            params,
+          })
+      )
         .then((data) => {
           callAllPromises(true, callPromises, data);
         })
@@ -1472,13 +1477,15 @@ const debouncedCall = ({ serviceName, url, data, useCache, params }, resolve, re
 
 export const MdmsService = {
   init: (stateCode) =>
-    ServiceRequest({
-      serviceName: "mdmsInit",
-      url: Urls.MDMS,
-      data: initRequestBody(stateCode),
-      useCache: true,
-      params: { tenantId: stateCode },
-    }),
+    isDigit3()
+      ? searchMdmsV3(initRequestBody(stateCode).MdmsCriteria)
+      : ServiceRequest({
+          serviceName: "mdmsInit",
+          url: Urls.MDMS,
+          data: initRequestBody(stateCode),
+          useCache: true,
+          params: { tenantId: stateCode },
+        }),
   call: (tenantId, details) => {
     return new Promise((resolve, reject) =>
       debouncedCall(

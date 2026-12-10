@@ -1,3 +1,4 @@
+import { isDigit3 as isDigit3Platform } from "../services/atoms/Utils/platform";
 import BrowserUtil from "./browser";
 import * as date from "./date";
 import * as dss from "./dss";
@@ -130,6 +131,9 @@ const isContextPathMissing = (url) => {
   const contextPath = window?.contextPath || '';
   return url?.indexOf(`/${contextPath}`) === -1;
 }
+/* Whether the app talks to DIGIT 3.0 (globalConfigs DIGIT_PLATFORM_VERSION: "3.0") */
+const isDigit3 = isDigit3Platform;
+
 const getMultiRootTenant = () => {
   return window?.globalConfigs?.getConfig("MULTI_ROOT_TENANT") || false;
 };
@@ -547,6 +551,7 @@ export default {
   getLocaleDefault,
   getLocaleRegion,
   getMultiRootTenant,
+  isDigit3,
   isContextPathMissing,
   getGlobalContext,
   getOTPBasedLogin,

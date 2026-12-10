@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.0.0-dev-18] [09-Dec-2026]
+- DIGIT 3.0 support, switched on by `DIGIT_PLATFORM_VERSION: "3.0"` in globalConfigs (`Digit.Utils.isDigit3()`). Without it nothing changes.
+- MDMS: every read (`MdmsService.init`, `call`, `getDataByCriteria`, `getMultipleTypes*`, `useCustomMDMS` in both modes) becomes one `GET /mdms-v2/v2?schemaCode=module.master` per master, in pages of 100 records and with `isActive=true`. Answers keep the `MdmsRes[module][master]` shape. A JSONPath filter that is a plain equality goes as a query parameter; `==`/`!=` joined by `&&` or `||` is applied in the browser; anything else throws.
+- Access control: `AccessControlService.getAccessControl` builds its answer from the `ACCESSCONTROL-ROLEACTIONS.roleactions` and `ACCESSCONTROL-ACTIONS-TEST.actions-test` masters.
+- User: `UserService.userSearch` answers with the logged-in user from the login token.
+- Localization: `GET /localization/v3/messages?module=&locale=`, one call per module.
+- Filestore: `POST /filestore/v3/files/upload` and `GET /filestore/v3/files/download-urls`.
+- New `Digit3Request` (`Digit.Digit3Request`) sends a call to a DIGIT 3.0 service: bearer token, no `RequestInfo`, no added parameters. `Request` is unchanged and stays for 2.9 routes.
+- New hooks `useDigit3API` and `useDigit3Mutation`, the DIGIT 3.0 counterparts of `useCustomAPIHook` and `useCustomAPIMutationHook`.
+
 ## [2.0.0-dev-02] [08-Dec-2025]
 - Migrated localization caching from localStorage to IndexedDB
 

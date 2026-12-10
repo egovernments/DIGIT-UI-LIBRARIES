@@ -1,6 +1,7 @@
 import Urls from "../../atoms/urls";
 import { Request, ServiceRequest } from "../../atoms/Utils/Request";
 import { Storage } from "../../atoms/Utils/Storage";
+import { isDigit3 } from "../../atoms/Utils/platform";
 
 export const UserService = {
   authenticate: async(details) => {
@@ -135,7 +136,21 @@ export const UserService = {
     });
   },
   userSearch: async (tenantId, data, filters) => {
-    
+    if (isDigit3()) {
+      // DIGIT 3.0 has no user search. The logged-in user comes from the login token (kept by setUser).
+      // Only a search by the logged-in user's own uuid or userName finds them; any other search finds nobody.
+      const info = UserService.getUser()?.info;
+      const SELF_KEYS = ["uuid", "userName", "tenantId"];
+      const onlySelfKeys =
+        Object.keys(data || {}).every((key) => SELF_KEYS.includes(key)) && Object.keys(filters || {}).every((key) => key === "tenantId");
+      const uuids = Array.isArray(data?.uuid) ? data.uuid : data?.uuid ? [data.uuid] : [];
+      const byUuid = uuids.length > 0 && uuids.includes(info?.uuid);
+      const byUserName = !!data?.userName && data.userName === info?.userName;
+      const uuidOk = uuids.length === 0 || byUuid;
+      const userNameOk = !data?.userName || byUserName;
+      const isSelf = !!info && onlySelfKeys && (byUuid || byUserName) && uuidOk && userNameOk;
+      return { user: isSelf ? [info] : [] };
+    }
     return ServiceRequest({
       url: Urls.UserSearch,
       params: { ...filters },
