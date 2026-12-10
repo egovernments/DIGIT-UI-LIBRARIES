@@ -57,7 +57,8 @@ const initLibraries = () => {
   setupLibraries("Enums", Enums);
   setupLibraries("LocationService", LocationService);
   setupLibraries("CustomService",CustomService)
-  setupLibraries("Digit3Request", Digit3Request);
+  // A function: assigned as it is. setupLibraries copies an object's properties, and a function has none.
+  window.Digit.Digit3Request = Digit3Request;
   setupLibraries("LocalityService", LocalityService);
   setupLibraries("LoginService", LoginService);
   setupLibraries("LocalizationService", LocalizationService);
