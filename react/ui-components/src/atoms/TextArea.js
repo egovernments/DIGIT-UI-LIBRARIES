@@ -45,6 +45,8 @@ const TextArea = (props) => {
         // Mirrors TextInput: callers that render their own visible label pass it here so the
         // control has an accessible name (axe: label).
         aria-label={props.ariaLabel || props.label || undefined}
+        // Optional hint text for the field (FieldV1 passes the id of its description).
+        aria-describedby={props.ariaDescribedBy || undefined}
         value={props.value}
         onChange={(event) => {
           if (props?.onChange) {

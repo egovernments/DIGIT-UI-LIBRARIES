@@ -8,7 +8,11 @@ import MultiSelectDropdown from "../atoms/MultiSelectDropdown";
 import Toggle from "../atoms/Toggle";
 import { createFunction } from "./techMolecules/createFunction";
 
-const CustomDropdown = ({ t, config, inputRef, label, onChange, id, value, errorStyle, disabled, type, additionalWrapperClass = "", variant, mdmsv2 }) => {
+const CustomDropdown = ({ t, config, inputRef, label, onChange, id, value, errorStyle, disabled, type, additionalWrapperClass = "", variant, mdmsv2, ariaDescribedBy }) => {
+  // Accessible name for the control: the field's own (translated) label, when it has one.
+  // A blank label (" " is used for intentionally empty labels) is not a name, so it falls back.
+  const translatedLabel = typeof label === "string" && label.trim() ? (t ? t(label) : label) : "";
+  const fieldAriaLabel = typeof translatedLabel === "string" && translatedLabel.trim() ? translatedLabel : undefined;
   // Handle case when mdmsConfig is null or undefined
   // Ensure moduleName and masterName are not empty strings
   const hasMdmsConfig =
@@ -87,6 +91,8 @@ const CustomDropdown = ({ t, config, inputRef, label, onChange, id, value, error
       case "radio":
         return (
           <RadioButtons
+            // Names the radio group after the field label instead of the generic "Radio button".
+            label={fieldAriaLabel}
             inputRef={inputRef}
             style={{ ...config.styles }}
             options={effectiveOptions}
@@ -170,6 +176,10 @@ const CustomDropdown = ({ t, config, inputRef, label, onChange, id, value, error
             isSearchable={config?.isSearchable}
             disablePortal={config?.disablePortal}
             showToolTip={config?.showToolTip}
+            // Name the field after its own label. Without this every form dropdown falls back to the
+            // same generic name ("Select an option"), so fields can't be told apart (WCAG 2.4.6).
+            ariaLabel={fieldAriaLabel}
+            ariaDescribedBy={ariaDescribedBy}
           />
         );
       case "toggle":

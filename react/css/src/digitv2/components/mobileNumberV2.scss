@@ -43,7 +43,7 @@
   .digit-citizen-card-input {
     @include typography-text-body-s;
     @apply pl-sm outline-none block w-full h-10 bg-white leading-10 text-form-field;
-    border: 1px solid var(--digitv2-lightTheme-text-secondary);
+    border: 1px solid var(--digitv2-lightTheme-text-secondary-old);
     color: var(--digitv2-lightTheme-text-primary);
   }
 
@@ -125,7 +125,7 @@
 
           &.disabled{
             input{
-                color: #787878;
+                color: #6B6B6B;
             }
           }
         }

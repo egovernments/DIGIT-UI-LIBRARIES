@@ -24,6 +24,17 @@ const MobileSearchResults = ({ config, data, isLoading, isFetching, fullConfig }
     const tenantId = Digit.ULBService.getCurrentTenantId();
     const headerLocale = Digit.Utils.locale.getTransformedLocale(tenantId);
 
+    // Not every module defines MobileDetailsOnClick (e.g. campaign templates, checklist search).
+    // Calling it anyway threw "MobileDetailsOnClick is not a function" and broke the mobile view.
+    // Modules that define it get the same Link as before; the others get the card without a link.
+    const mobileDetailsOnClick = Digit?.Customizations?.[apiDetails?.masterName]?.[apiDetails?.moduleName]?.MobileDetailsOnClick;
+    const renderDetailsLink = (mapping, key, style, children) =>
+        typeof mobileDetailsOnClick === "function" ? (
+            <Link key={key} style={style} to={mobileDetailsOnClick(mapping, tenantId)}>{children}</Link>
+        ) : (
+            <div key={key} style={style}>{children}</div>
+        );
+
     //reversing reason -> for some reason if we enable sorting on columns results from the api are reversed and shown, for now -> reversing the results(max size 50 so not a performance issue)
     
     // if (fullConfig?.postProcessResult){
@@ -170,16 +181,14 @@ const MobileSearchResults = ({ config, data, isLoading, isFetching, fullConfig }
             return toRender
         });
 
-        return (
-            <Link 
-                key={index}
-                to={Digit?.Customizations?.[apiDetails?.masterName]?.[apiDetails?.moduleName]?.MobileDetailsOnClick(row.mapping, tenantId)}
-                style={{
-                    textDecoration: 'none',
-                    color: 'inherit',
-                    display: 'block'
-                }}
-            >
+        return renderDetailsLink(
+            row.mapping,
+            index,
+            {
+                textDecoration: 'none',
+                color: 'inherit',
+                display: 'block'
+            },
                 <div style={{
                     background: '#ffffff',
                     border: '1px solid #e0e0e0',
@@ -190,7 +199,6 @@ const MobileSearchResults = ({ config, data, isLoading, isFetching, fullConfig }
                 }}>
                     {cardContent}
                 </div>
-            </Link>
         );
     };
 
@@ -293,7 +301,7 @@ const MobileSearchResults = ({ config, data, isLoading, isFetching, fullConfig }
 
         const rows = propsMobileInboxCards.map((row) => {
             return {
-                _searchResults: <Link to={Digit?.Customizations?.[apiDetails?.masterName]?.[apiDetails?.moduleName]?.MobileDetailsOnClick(row.mapping, tenantId)}>
+                _searchResults: renderDetailsLink(row.mapping, undefined, undefined,
                     <div className="details-container">
                         {Object.keys(row.mapping).map(key => {
                             let toRender;
@@ -320,7 +328,7 @@ const MobileSearchResults = ({ config, data, isLoading, isFetching, fullConfig }
                             }
                             return toRender
                         })}
-                    </div></Link>
+                    </div>)
             }
         })
 

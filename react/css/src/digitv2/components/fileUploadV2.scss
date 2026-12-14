@@ -237,7 +237,7 @@
     }
     @apply h-10;
     background-color: transparent;
-    border: 0.063rem solid var(--digitv2-lightTheme-text-secondary);
+    border: 0.063rem solid #787878;
     padding: var(--digitv2-spacers-spacer2);
     color: var(--digitv2-lightTheme-text-primary) !important;
 
@@ -610,7 +610,7 @@
       }
 
       video {
-        border: 0.063rem solid var(--digitv2-lightTheme-text-secondary);
+        border: 0.063rem solid #787878;
         width: 100% !important;
         height: 100% !important;
         max-width: 100% !important;

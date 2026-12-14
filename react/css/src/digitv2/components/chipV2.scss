@@ -89,9 +89,9 @@
 
     .close-icon {
       @apply items-center w-6 h-6 cursor-pointer flex-shrink-0;
-      border: 0.063rem solid var(--digitv2-lightTheme-text-secondary);
+      border: 0.063rem solid var(--digitv2-lightTheme-text-secondary-old);
       border-radius: var(--digitv2-spacers-spacer1);
-      background-color: var(--digitv2-lightTheme-text-secondary);
+      background-color: var(--digitv2-lightTheme-text-secondary-old);
       display: flex !important;
       justify-content: center;
 

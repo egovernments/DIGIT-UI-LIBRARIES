@@ -317,6 +317,9 @@ const TextInput = (props) => {
   const inputAriaLabel = showVisibleLabel
     ? props?.ariaLabel
     : props?.label || props?.ariaLabel || (props.placeholder ? t(props.placeholder) : undefined);
+  // Error message when there is one, otherwise an optional hint passed by the caller (FieldV1's description).
+  // Set on the <input> only (not the group wrapper too), so the hint is announced once.
+  const inputDescribedBy = props.error ? `${props.id || props.name}-error` : props?.ariaDescribedBy;
   return (
     <FieldWithVisibleLabel
       show={showVisibleLabel}
@@ -556,7 +559,7 @@ const TextInput = (props) => {
                 }
               }}
               aria-label={inputAriaLabel}
-              aria-describedby={props.error ? `${props.id || props.name}-error` : undefined}
+              aria-describedby={inputDescribedBy}
               aria-invalid={props.error ? "true" : "false"}
               aria-required="true"
             />
@@ -705,7 +708,7 @@ const TextInput = (props) => {
                 }
               }}
               aria-label={inputAriaLabel}
-              aria-describedby={props.error ? `${props.id || props.name}-error` : undefined}
+              aria-describedby={inputDescribedBy}
               aria-invalid={props.error ? "true" : "false"}
               aria-required={props.required ? "true" : "false"}
             />
