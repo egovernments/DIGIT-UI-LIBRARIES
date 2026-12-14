@@ -3,7 +3,7 @@
 This guide explains:
 
 1. what was wrong with the components' accessibility,
-2. what was fixed in **2.0.0-dev-81** (with **`@egovernments/digit-ui-components-css` 2.0.0-dev-16**),
+2. what was fixed in **2.0.0-dev-81** (with **`@egovernments/digit-ui-components-css` 2.0.0-dev-17**),
 3. how to use the components so your product's accessibility score goes up, not down.
 
 It is for anyone building a DIGIT product with this library.
@@ -112,8 +112,8 @@ The remaining violations are listed in [§5](#5-known-limitations).
 ## 3. Upgrade
 
 ```json
-"@egovernments/digit-ui-components": "2.0.0-dev-85",
-"@egovernments/digit-ui-components-css": "2.0.0-dev-16"
+"@egovernments/digit-ui-components": "2.0.0-dev-86",
+"@egovernments/digit-ui-components-css": "2.0.0-dev-17"
 ```
 
 Upgrade **both packages together**, because the `showLabel` layout uses CSS from the new CSS package.
