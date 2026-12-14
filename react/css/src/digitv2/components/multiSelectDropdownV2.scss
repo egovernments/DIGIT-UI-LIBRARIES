@@ -208,7 +208,7 @@
   .digit-multiselectdropodwn-custom-checkbox-selectAll {
     height: var(--digitv2-spacers-spacer5);
     width: var(--digitv2-spacers-spacer5);
-    border: 0.063rem solid var(--digitv2-lightTheme-text-secondary);
+    border: 0.063rem solid var(--digitv2-lightTheme-text-secondary-old);
 
     svg {
       @apply opacity-0 z-10;
@@ -405,7 +405,7 @@
   .digit-multiselectdropodwn-custom-checkbox-selectAll {
     height: var(--digitv2-spacers-spacer5);
     width: var(--digitv2-spacers-spacer5);
-    border: 0.063rem solid var(--digitv2-lightTheme-text-secondary);
+    border: 0.063rem solid var(--digitv2-lightTheme-text-secondary-old);
     margin: 0.594rem 0.75rem 0.594rem 0.625rem;
 
     svg {

@@ -138,6 +138,7 @@ const TextField = (props) => {
       aria-activedescendant={props.activeDescendant}
       aria-autocomplete={props.isSearchable ? "list" : "none"}
       aria-label={props.ariaLabel || undefined}
+      aria-describedby={props.ariaDescribedBy || undefined}
     />
   );
 };
@@ -734,6 +735,8 @@ const Dropdown = (props) => {
             ariaControls={dropdownStatus ? "jk-dropdown-unique" : undefined}
             activeDescendant={activeDescendantId}
             ariaLabel={showVisibleLabel ? props?.ariaLabel : comboboxLabel}
+            // Optional hint text for the field (FieldV1 passes the id of its description).
+            ariaDescribedBy={props?.ariaDescribedBy}
             autoComplete={props.autoComplete}
             setFilter={setFilter}
             forceSet={forceSet}

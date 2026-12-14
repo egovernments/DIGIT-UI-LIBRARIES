@@ -32,7 +32,21 @@ const Header = ({
 
   // Click handler for the logo / "Powered by DIGIT" images, attached only when the caller passes one.
   // Previously the click always called the handler, which threw an error when none was passed.
-  const clickProps = (handler) => (typeof handler === "function" ? { onClick: () => handler() } : {});
+  // When there is a handler the image also acts as a button for keyboard users (Tab, then Enter or Space).
+  const clickProps = (handler) =>
+    typeof handler === "function"
+      ? {
+          onClick: () => handler(),
+          role: "button",
+          tabIndex: 0,
+          onKeyDown: (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              handler();
+            }
+          },
+        }
+      : {};
 
   const digitImg = img || (theme === "dark" ? getImageUrl('DIGIT_DARK') : getImageUrl('DIGIT_LIGHT'));
   const darkThemeColor = Colors.lightTheme.paper.primary;

@@ -180,12 +180,12 @@
 
     .digit-numeric-button-prefix,
     .digit-prefix {
-      border-right: 0.063rem solid var(--digitv2-lightTheme-text-secondary);
+      border-right: 0.063rem solid var(--digitv2-lightTheme-text-secondary-old);
     }
 
     .digit-numeric-button-suffix,
     .digit-suffix {
-      border-left: 0.063rem solid var(--digitv2-lightTheme-text-secondary);
+      border-left: 0.063rem solid var(--digitv2-lightTheme-text-secondary-old);
     }
 
     &.numeric {
@@ -213,7 +213,7 @@
 .digit-card-input-field {
   @apply outline-none mt-sm block w-full h-10 bg-white text-form-field;
   padding-left: var(--digitv2-spacers-spacer3);
-  border: 0.063rem solid var(--digitv2-lightTheme-text-secondary);
+  border: 0.063rem solid #787878;
   color: var(--digitv2-lightTheme-text-primary);
   line-height: var(--digitv2-spacers-spacer6);
 }
@@ -236,7 +236,7 @@
   padding-left: var(--digitv2-spacers-spacer3);
   font-family: var(--digitv2-fontFamily-sans);
   font-size: var(--digitv2-spacers-spacer4);
-  border: 0.063rem solid var(--digitv2-lightTheme-text-secondary);
+  border: 0.063rem solid #787878;
   color: var(--digitv2-lightTheme-text-primary);
   line-height: var(--digitv2-spacers-spacer6);
 }
@@ -320,7 +320,7 @@
   padding-left: var(--digitv2-spacers-spacer3);
   font-family: var(--digitv2-fontFamily-sans);
   font-size: var(--digitv2-spacers-spacer4);
-  border: 0.063rem solid var(--digitv2-lightTheme-text-secondary);
+  border: 0.063rem solid #787878;
   color: var(--digitv2-lightTheme-text-primary);
   line-height: var(--digitv2-spacers-spacer6);
 }
@@ -407,12 +407,12 @@
 
   .digit-numeric-button-prefix,
   .digit-prefix {
-    border-right: 0.063rem solid var(--digitv2-lightTheme-text-secondary) !important;
+    border-right: 0.063rem solid #787878 !important;
   }
 
   .digit-numeric-button-suffix,
   .digit-suffix {
-    border-left: 0.063rem solid var(--digitv2-lightTheme-text-secondary) !important;
+    border-left: 0.063rem solid #787878 !important;
   }
 }
 
@@ -426,7 +426,7 @@
   color: var(--digitv2-lightTheme-text-secondary);
   font-size: var(--digitv2-spacers-spacer5);
   height: var(--digitv2-spacers-spacer10) !important;
-  border: 0.063rem solid var(--digitv2-lightTheme-text-secondary);
+  border: 0.063rem solid #787878;
   line-height: 1.172rem;
   background: theme("colors.grey.mid");
   max-width: none !important;

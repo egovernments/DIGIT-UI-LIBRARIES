@@ -264,7 +264,21 @@ const RenderFormFields = ({ data, ...props }) => {
             render={({ field }) => {
               return (
                 <div style={{ display: "grid", gridAutoFlow: "row",width:"100%" }}>
-                  <ApiDropdown props={{ field }} populators={populators} formData={formData} inputRef={field.ref} errors={errors} disabled={disable} />
+                  <ApiDropdown
+                    props={{ field }}
+                    populators={populators}
+                    formData={formData}
+                    inputRef={field.ref}
+                    errors={errors}
+                    disabled={disable}
+                    // Name the dropdown with the field's visible label (same text as shown above it), as FieldV1 does.
+                    // Without this every search filter was read out as the same generic "Select option" (WCAG 2.4.6).
+                    ariaLabel={
+                      config?.label
+                        ? StringManipulator("TOSENTENCECASE", StringManipulator("TRUNCATESTRING", t(config.label), { maxLength: 64 }))
+                        : undefined
+                    }
+                  />
                 </div>
               );
             }}

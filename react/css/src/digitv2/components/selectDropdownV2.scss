@@ -19,7 +19,7 @@
   .digit-dropdown-select {
     @extend .light-input-border;
     @apply relative block w-full h-10 bg-white;
-    border: 0.063rem solid var(--digitv2-lightTheme-text-secondary);
+    border: 0.063rem solid var(--digitv2-lightTheme-text-secondary-old);
     &.digit-field-error {
       border: 0.063rem solid;
       border-color: var(--digitv2-lightTheme-alert-error);
@@ -487,7 +487,7 @@
   .digit-dropdown-select {
     @extend .light-input-border;
     @apply relative block w-full h-10 bg-white;
-    border: 0.063rem solid var(--digitv2-lightTheme-text-secondary);
+    border: 0.063rem solid var(--digitv2-lightTheme-text-secondary-old);
     input[type="text"] {
       @include typography-body-s;
       @media (max-aspect-ratio: 9/16) {

@@ -1,4 +1,4 @@
-import React, { Fragment } from "react";
+import React, { Fragment, useId } from "react";
 import {
   CardText,
   ErrorMessage,
@@ -78,6 +78,11 @@ const FieldV1 = ({
 
   const [currentCharCount, setCurrentCharCount] = useState(0);
   const [showInfoTooltip, setShowInfoTooltip] = useState(false);
+
+  // The description (hint) below the field is linked to the input with aria-describedby, so screen
+  // readers read it out when the field gets focus. Only while it is shown: an error replaces it.
+  const descriptionId = `${useId()}-description`;
+  const describedBy = description && !error ? descriptionId : undefined;
 
   useEffect(() => {
     setCurrentCharCount(value?.length);
@@ -172,6 +177,7 @@ const FieldV1 = ({
             customClass={populators?.customClass}
             onIconSelection={populators?.onIconSelection}
             id={fieldId}
+            ariaDescribedBy={describedBy}
           />
         );
       case "textarea":
@@ -194,6 +200,7 @@ const FieldV1 = ({
               maxlength={populators?.validation?.maxlength}
               minlength={populators?.validation?.minlength}
               id={fieldId}
+              ariaDescribedBy={describedBy}
             />
           </div>
         );
@@ -224,6 +231,7 @@ const FieldV1 = ({
             }
             mdmsv2={populators?.mdmsv2}
             disablePortal={disablePortal}
+            ariaDescribedBy={describedBy}
           />
         );
       case "checkbox":
@@ -686,6 +694,7 @@ const FieldV1 = ({
                 ? "digit-charcount"
                 : "digit-description"
             }`}
+            id={describedBy}
           >
             {renderDescriptionOrError()}
             {renderCharCount()}
