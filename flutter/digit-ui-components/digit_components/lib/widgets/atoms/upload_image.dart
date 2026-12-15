@@ -7,6 +7,7 @@ import 'package:digit_ui_components/utils/utils.dart';
 import 'package:digit_ui_components/widgets/atoms/pop_up_card.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:digit_ui_components/widgets/helper_widget/popup_backdrop.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../utils/validators/file_validator.dart';
@@ -60,9 +61,7 @@ class _ImageUploaderState extends State<ImageUploader> {
         useSafeArea: false,
         builder: (BuildContext context) {
           CameraHandlerState? cameraHandlerState;
-          return BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 2.0, sigmaY: 2.0),
-            child: Popup(
+          return PopupBackdrop(child: Popup(
               popupTheme: const DigitPopupTheme().copyWith(
                 context: context,
                 width: isMobile
@@ -195,9 +194,7 @@ class _ImageUploaderState extends State<ImageUploader> {
             ? showDialog(
                 context: context,
                 builder: (BuildContext context) {
-                  return BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 2.0, sigmaY: 2.0),
-                    child: Popup(
+                  return PopupBackdrop(child: Popup(
                       popupTheme: const DigitPopupTheme().copyWith(
                         context: context,
                         width: isTab ? 440 : 600,

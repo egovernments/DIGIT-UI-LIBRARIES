@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:digit_ui_components/digit_components.dart';
 import 'package:flutter/material.dart';
+import 'package:digit_ui_components/widgets/helper_widget/popup_backdrop.dart';
 import 'package:digit_ui_components/theme/digit_extended_theme.dart';
 import 'package:lottie/lottie.dart';
 
@@ -75,9 +76,7 @@ class DigitLoaders {
       context: context,
       barrierDismissible: barrierDismissible,
       builder: (BuildContext context) {
-        return BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 2.0, sigmaY: 2.0),
-          child: Container(
+        return PopupBackdrop(child: Container(
             color: backgroundColor?.withOpacity(0.7) ??
                 theme.colorTheme.text.primary.withOpacity(.7),
             child: Center(
