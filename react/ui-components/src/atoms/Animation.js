@@ -28,7 +28,9 @@ const Animation = (props) => {
     // The label goes on Lottie's own element (which has a role); an aria-label on this role-less
     // wrapper is not permitted and is ignored by screen readers.
     <div className="digit-animation">
-      <Lottie options={defaultOptions} height={props?.height} width={props?.width} ariaLabel={inferredAriaLabel} />
+      {/* react-lottie defaults ariaRole to "button", so every animation was announced as a button that
+          Enter does nothing on. It is an image; role is the only thing that changes. */}
+      <Lottie options={defaultOptions} height={props?.height} width={props?.width} ariaLabel={inferredAriaLabel} ariaRole="img" />
     </div>
   );
 };

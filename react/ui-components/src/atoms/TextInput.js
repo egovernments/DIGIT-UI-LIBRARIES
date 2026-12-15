@@ -320,6 +320,10 @@ const TextInput = (props) => {
   // Error message when there is one, otherwise an optional hint passed by the caller (FieldV1's description).
   // Set on the <input> only (not the group wrapper too), so the hint is announced once.
   const inputDescribedBy = props.error ? `${props.id || props.name}-error` : props?.ariaDescribedBy;
+  // The date picker input can't take aria-label (react-datepicker has no such prop), so it was named only
+  // by its placeholder (WCAG 3.3.2). It reuses the group's name instead, the same text the other inputs get.
+  const isNewDatePicker = props.type === "date" && props?.populators?.newDateFormat;
+  const dateGroupId = isNewDatePicker && !showVisibleLabel && inputAriaLabel ? `digit-text-input-group-${uniqueSuffix}` : undefined;
   return (
     <FieldWithVisibleLabel
       show={showVisibleLabel}
@@ -345,16 +349,18 @@ const TextInput = (props) => {
         } `}
         style={props?.textInputStyle ? { ...props.textInputStyle } : {}}
         role="group"
+        id={dateGroupId}
         aria-label={inputAriaLabel}
         aria-describedby={props.error ? `${props.id || props.name}-error` : undefined}
       >
-        {props.type === "date" && props?.populators?.newDateFormat ? (
+        {isNewDatePicker ? (
           <div className={inputContainerClass}>
             {renderPrefix()}
             <div style={{ position: "relative", width: "100%" }}>
               <DatePicker
                 ref={datePickerRef}
                 id={showVisibleLabel ? labelledInputId : undefined}
+                ariaLabelledBy={dateGroupId}
                 selected={props?.value ? new Date(props.value) : null}
                 onChange={(date) => props?.onChange(date?.toISOString())}
                 placeholderText={StringManipulator(
