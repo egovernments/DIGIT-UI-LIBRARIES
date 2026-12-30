@@ -108,7 +108,9 @@ const Stepper = ({
             onStepClick(index);
           }}
           role="button"
-          tabIndex={(isCompleted||isActive)?  0:-1}
+          // Every step is clickable, so every step is reachable with Tab.
+          // onStepClick decides whether the step opens.
+          tabIndex={0}
           aria-label={`Step ${index + 1}: ${t(StringManipulator("TRUNCATESTRING", action, { maxLength: 64 }))}`}
           // (aria-describedby removed: it pointed at "step-N-status" elements that are never rendered.)
           aria-current={isCurrent ? "step" : "false"}
