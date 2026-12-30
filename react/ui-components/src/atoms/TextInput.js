@@ -246,6 +246,9 @@ const TextInput = (props) => {
           <SVG.Search
             fill={iconFill}
             onClick={props?.onIconSelection}
+            // No hand cursor when the icon has no action.
+            // (When clickable, the SVG wrapper sets the style, so don't override it.)
+            {...(!props?.onIconSelection && { style: { cursor: "default" } })}
             className={` digit-text-input-customIcon ${
               props.disabled ? "disabled" : ""
             } ${props.nonEditable ? "nonEditable" : ""}`}

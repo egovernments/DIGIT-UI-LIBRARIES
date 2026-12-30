@@ -791,11 +791,15 @@ import PropTypes from "prop-types";
 // Wrapper function that conditionally adds accessibility props for interactive icons
 const createSVGWrapper = (Component, ariaLabel) => {
   const WrappedComponent = (props) => {
-    const { onClick, ...otherProps } = props;
+    // Optional: ariaLabel overrides the default name (e.g. "Show options"),
+    // ariaExpanded gives the open/closed state for icons that toggle something.
+    const { onClick, ariaLabel: labelOverride, ariaExpanded, ...otherProps } = props;
 
     // A handler to trigger the onClick event when the 'Enter' key is pressed
     const handleKeyDown = (e) => {
       if (e.key === 'Enter' || e.key===" ") {
+        // Stop Space from scrolling the page.
+        if (e.key === " ") e.preventDefault();
         onClick(e);
       }
     };
@@ -804,7 +808,8 @@ const createSVGWrapper = (Component, ariaLabel) => {
     if (onClick && typeof onClick === 'function') {
       return (
         <span
-          aria-label={ariaLabel}
+          aria-label={labelOverride || ariaLabel}
+          aria-expanded={typeof ariaExpanded === "boolean" ? ariaExpanded : undefined}
           onKeyDown={handleKeyDown}
           tabIndex={0}
           role="button"

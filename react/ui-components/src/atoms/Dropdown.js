@@ -163,6 +163,9 @@ const Dropdown = (props) => {
   const dropdownComponentRef = useRef(null);
   const menuRef = useRef(null); 
   const selectorRef = useRef(null);
+  // Used when the list is opened from the arrow icon with the keyboard.
+  const focusListboxOnOpenRef = useRef(false);
+  const listboxReturnFocusRef = useRef(null);
   const hasCustomSelector = props.customSelector ? true : false;
   const t = props.t || translateDummy;
 
@@ -615,6 +618,106 @@ const Dropdown = (props) => {
       ? `${optionIdBase}-${optionIndex}`
       : undefined;
 
+  // The options list can take keyboard focus (tabIndex -1, so it is not a Tab stop).
+  // Not for the tree variant, which renders its own options.
+  const listboxKeyboard = !!props.optionKey && props.variant !== "treedropdown";
+
+  const isSelectableIndex = (index) => {
+    const option = optionsToRender?.[index];
+    return option !== undefined && !option?.options;
+  };
+
+  // Index of the next selectable option in direction `step` (1 or -1). Wraps around and skips
+  // category headings. With `from` = -1 it returns the first (or last) option.
+  const stepOptionIndex = (from, step) => {
+    const count = optionsToRender ? optionsToRender.length : 0;
+    const start = from < 0 ? (step > 0 ? -1 : count) : from;
+    for (let n = 1; n <= count; n++) {
+      const index = (((start + step * n) % count) + count) % count;
+      if (isSelectableIndex(index)) return index;
+    }
+    return -1;
+  };
+
+  // When opened from the arrow icon, move focus into the list once it is rendered.
+  useEffect(() => {
+    if (!dropdownStatus) {
+      focusListboxOnOpenRef.current = false;
+      return;
+    }
+    if (focusListboxOnOpenRef.current && optionRef.current) {
+      focusListboxOnOpenRef.current = false;
+      optionRef.current.focus({ preventScroll: true });
+    }
+  }, [dropdownStatus]);
+
+  // Keep the highlighted option visible while the list has focus. Scrolls the list, not the page.
+  useEffect(() => {
+    const card = optionRef.current;
+    if (!dropdownStatus || optionIndex < 0 || !card || document.activeElement !== card) return;
+    const option = document.getElementById(`${optionIdBase}-${optionIndex}`);
+    if (!option) return;
+    const optionBox = option.getBoundingClientRect();
+    const cardBox = card.getBoundingClientRect();
+    if (optionBox.top < cardBox.top) card.scrollTop -= cardBox.top - optionBox.top;
+    else if (optionBox.bottom > cardBox.bottom) card.scrollTop += optionBox.bottom - cardBox.bottom;
+  }, [optionIndex, dropdownStatus]);
+
+  const closeListbox = () => {
+    document.removeEventListener("mousedown", handleClick, false);
+    setDropdownStatus(false);
+  };
+
+  // Put focus back on the arrow icon when the list closes.
+  const returnFocusToTrigger = () => {
+    const trigger = listboxReturnFocusRef.current;
+    listboxReturnFocusRef.current = null;
+    if (trigger && trigger.isConnected) trigger.focus();
+  };
+
+  // ArrowDown / ArrowUp on the arrow icon: open the list if needed and move focus into it.
+  const handleTriggerArrowKey = (e) => {
+    if (!listboxKeyboard || props.disabled) return;
+    e.preventDefault();
+    listboxReturnFocusRef.current = e.target;
+    const step = e.key === "ArrowDown" ? 1 : -1;
+    setOptionIndex((current) => (isSelectableIndex(current) ? current : stepOptionIndex(-1, step)));
+    if (dropdownStatus && optionRef.current) {
+      optionRef.current.focus({ preventScroll: true });
+    } else if (!dropdownStatus) {
+      // Open the same way as Enter or a click.
+      focusListboxOnOpenRef.current = true;
+      dropdownSwitch();
+    }
+  };
+
+  // Keyboard handling while the list has focus.
+  const handleListboxKeyDown = (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      const step = e.key === "ArrowDown" ? 1 : -1;
+      setOptionIndex((current) => stepOptionIndex(current, step));
+    } else if (e.key === "Home" || e.key === "End") {
+      setOptionIndex(stepOptionIndex(-1, e.key === "Home" ? 1 : -1));
+    } else if (e.key === "Enter" || e.key === " ") {
+      if (isSelectableIndex(optionIndex)) {
+        returnFocusToTrigger();
+        selectOption(optionIndex);
+      }
+    } else if (e.key === "Escape") {
+      returnFocusToTrigger();
+      closeListbox();
+    } else {
+      if (e.key === "Tab") {
+        // Close the list and continue tabbing from the arrow icon.
+        returnFocusToTrigger();
+        closeListbox();
+      }
+      return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
   const parentOptionsWithChildren = filteredOption.filter(
     (option) => option.options && option.options.length > 0
   );
@@ -726,6 +829,9 @@ const Dropdown = (props) => {
           // carries the combobox semantics instead; key events still bubble up to this handler.
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") dropdownSwitch();
+            // Arrow keys from the input are handled by the input itself (keyChange).
+            else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && e.target.tagName !== "INPUT")
+              handleTriggerArrowKey(e);
           }}
         >
           <TextField
@@ -788,6 +894,9 @@ const Dropdown = (props) => {
               onClick={dropdownSwitch}
               className="cp"
               disable={props.disabled}
+              // Describe what the button does, not the icon.
+              ariaLabel="Show options"
+              ariaExpanded={dropdownStatus}
             />
           )}
           {props.showSearchIcon ? (
@@ -835,6 +944,11 @@ const Dropdown = (props) => {
             ref={optionRef}
             role="listbox"
             {...listboxNameProps}
+            {...(listboxKeyboard && {
+              tabIndex: -1,
+              "aria-activedescendant": activeDescendantId,
+              onKeyDown: handleListboxKeyDown,
+            })}
           >
             {props.variant === "treedropdown" ? (
               <TreeSelect
